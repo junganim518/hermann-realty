@@ -13,6 +13,14 @@ const PAPER = '#F2EEE6';   // 보조 하이라이트(밝은 베이지) — 불�
 const OUTLINE = '#3A3E4A'; // 실루엣/덩어리
 const LIGHT_GOLD = '#E8C27A'; // 장면 속 창문/간판 점등 전용 — 눈에 확실히 들어오는 밝은 골드
 
+// 밝은 카드(크림 베이지, officetel.module.css의 --of-card-bg 계열) 위에 놓이는 아이콘/일러스트 전용 색.
+// 위 다크 톤 상수는 어두운 장면(Scene 4종)과 FAQ 아이콘(어두운 섹션 배경 위)에 계속 쓰고, 품목/입지/
+// 추천 아이콘과 특별 혜택 일러스트처럼 "크림 카드 위"에 놓이는 것만 아래 LC_* 로 재채색한다.
+const LC_INK = '#3A2F26';   // 선/윤곽(진한 갈색)
+const LC_GOLD = '#8A5F1B';  // 포인트 골드(대비 확보용으로 어둡게)
+const LC_FACE = '#E9DEC8';  // 주요 면(밝은 베이지) — 카드 배경(--of-card-bg) 위에 바로 놓일 때
+const LC_FACE2 = '#D8C49C'; // 주요 면/강조 면(진한 베이지) — 아이콘 배지(--of-card-bg-alt) 위에 놓일 때
+
 function Base({ viewBox, children, slice }: { viewBox: string; children: ReactNode; slice?: boolean }) {
   return (
     <svg
@@ -35,22 +43,22 @@ function Base({ viewBox, children, slice }: { viewBox: string; children: ReactNo
 export function BenefitIllustration() {
   return (
     <Base viewBox="0 0 160 160">
-      <rect x="18" y="38" width="62" height="100" rx="6" fill={CREAM} stroke={INK} strokeWidth="2.5" />
+      <rect x="18" y="38" width="62" height="100" rx="6" fill={LC_FACE} stroke={LC_INK} strokeWidth="2.5" />
       {[0, 1, 2, 3].map(row => (
         <g key={row}>
-          <rect x={30} y={52 + row * 20} width="12" height="12" rx="2" fill={PAPER} stroke={GOLD} strokeWidth="2" />
-          <rect x={54} y={52 + row * 20} width="12" height="12" rx="2" fill={PAPER} stroke={GOLD} strokeWidth="2" />
+          <rect x={30} y={52 + row * 20} width="12" height="12" rx="2" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="2" />
+          <rect x={54} y={52 + row * 20} width="12" height="12" rx="2" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="2" />
         </g>
       ))}
-      <rect x="40" y="118" width="18" height="20" rx="2" fill={GOLD} />
-      <circle cx="118" cy="96" r="30" fill={CREAM} stroke={GOLD} strokeWidth="3" />
-      <circle cx="118" cy="96" r="20" fill="none" stroke={GOLD} strokeWidth="2" />
-      <line x1="118" y1="84" x2="118" y2="108" stroke={GOLD} strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="40" y="118" width="18" height="20" rx="2" fill={LC_GOLD} />
+      <circle cx="118" cy="96" r="30" fill={LC_FACE} stroke={LC_GOLD} strokeWidth="3" />
+      <circle cx="118" cy="96" r="20" fill="none" stroke={LC_GOLD} strokeWidth="2" />
+      <line x1="118" y1="84" x2="118" y2="108" stroke={LC_GOLD} strokeWidth="2.5" strokeLinecap="round" />
       <g transform="translate(94 22) rotate(35)">
-        <circle cx="10" cy="10" r="10" fill="none" stroke={INK} strokeWidth="3" />
-        <line x1="19" y1="10" x2="44" y2="10" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <line x1="34" y1="10" x2="34" y2="18" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <line x1="42" y1="10" x2="42" y2="16" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="10" cy="10" r="10" fill="none" stroke={LC_INK} strokeWidth="3" />
+        <line x1="19" y1="10" x2="44" y2="10" stroke={LC_INK} strokeWidth="3" strokeLinecap="round" />
+        <line x1="34" y1="10" x2="34" y2="18" stroke={LC_INK} strokeWidth="3" strokeLinecap="round" />
+        <line x1="42" y1="10" x2="42" y2="16" stroke={LC_INK} strokeWidth="3" strokeLinecap="round" />
       </g>
     </Base>
   );
@@ -239,47 +247,47 @@ export function LivingScene() {
 function TargetNewBuilding() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="10" y="12" width="22" height="32" rx="2" fill="none" stroke={GOLD} strokeWidth="2.4" />
+      <rect x="10" y="12" width="22" height="32" rx="2" fill="none" stroke={LC_GOLD} strokeWidth="2.4" />
       {[0, 1, 2].map(r => (
         <g key={r}>
-          <rect x="14" y={18 + r * 7} width="5" height="5" fill={GOLD} />
-          <rect x="23" y={18 + r * 7} width="5" height="5" fill={GOLD} />
+          <rect x="14" y={18 + r * 7} width="5" height="5" fill={LC_GOLD} />
+          <rect x="23" y={18 + r * 7} width="5" height="5" fill={LC_GOLD} />
         </g>
       ))}
-      <path d="M38 8l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill={GOLD} />
+      <path d="M38 8l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill={LC_GOLD} />
     </Base>
   );
 }
 function TargetTwoRoom() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="6" y="10" width="36" height="28" fill="none" stroke={GOLD} strokeWidth="2.4" />
-      <line x1="24" y1="10" x2="24" y2="38" stroke={GOLD} strokeWidth="2.4" />
-      <rect x="10" y="26" width="10" height="8" fill={GOLD} opacity="0.5" />
-      <rect x="30" y="14" width="8" height="8" rx="4" fill={GOLD} opacity="0.5" />
+      <rect x="6" y="10" width="36" height="28" fill="none" stroke={LC_GOLD} strokeWidth="2.4" />
+      <line x1="24" y1="10" x2="24" y2="38" stroke={LC_GOLD} strokeWidth="2.4" />
+      <rect x="10" y="26" width="10" height="8" fill={LC_GOLD} opacity="0.5" />
+      <rect x="30" y="14" width="8" height="8" rx="4" fill={LC_GOLD} opacity="0.5" />
     </Base>
   );
 }
 function TargetCommute() {
   return (
     <Base viewBox="0 0 48 48">
-      <circle cx="14" cy="14" r="5" fill="none" stroke={GOLD} strokeWidth="2.4" />
-      <path d="M8 34c0-10 12-10 12 0" fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="14" cy="14" r="5" fill="none" stroke={LC_GOLD} strokeWidth="2.4" />
+      <path d="M8 34c0-10 12-10 12 0" fill="none" stroke={LC_GOLD} strokeWidth="2.4" strokeLinecap="round" />
       <path
         d="M34 8c6 0 10 4 10 10 0 7-10 16-10 16s-10-9-10-16c0-6 4-10 10-10Z"
-        fill="none" stroke={GOLD} strokeWidth="2.2" strokeLinejoin="round"
+        fill="none" stroke={LC_GOLD} strokeWidth="2.2" strokeLinejoin="round"
       />
-      <circle cx="34" cy="18" r="3.5" fill={GOLD} />
+      <circle cx="34" cy="18" r="3.5" fill={LC_GOLD} />
     </Base>
   );
 }
 function TargetHouseCoin() {
   return (
     <Base viewBox="0 0 48 48">
-      <path d="M8 26 20 14 32 26" fill="none" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="12" y="26" width="16" height="14" fill="none" stroke={GOLD} strokeWidth="2.2" />
-      <circle cx="36" cy="34" r="9" fill="none" stroke={GOLD} strokeWidth="2.2" />
-      <line x1="36" y1="29" x2="36" y2="39" stroke={GOLD} strokeWidth="1.8" />
+      <path d="M8 26 20 14 32 26" fill="none" stroke={LC_GOLD} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="12" y="26" width="16" height="14" fill="none" stroke={LC_GOLD} strokeWidth="2.2" />
+      <circle cx="36" cy="34" r="9" fill="none" stroke={LC_GOLD} strokeWidth="2.2" />
+      <line x1="36" y1="29" x2="36" y2="39" stroke={LC_GOLD} strokeWidth="1.8" />
     </Base>
   );
 }
@@ -291,83 +299,83 @@ export const TARGET_ICONS: Array<() => JSX.Element> = [TargetNewBuilding, Target
 function IconAircon() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="6" y="14" width="36" height="12" rx="4" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <line x1="12" y1="20" x2="36" y2="20" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
-      <path d="M10 26c2 6 6 8 6 8M38 26c-2 6-6 8-6 8M24 26v10" stroke={GOLD} strokeWidth="2" fill="none" strokeLinecap="round" />
+      <rect x="6" y="14" width="36" height="12" rx="4" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <line x1="12" y1="20" x2="36" y2="20" stroke={LC_GOLD} strokeWidth="2" strokeLinecap="round" />
+      <path d="M10 26c2 6 6 8 6 8M38 26c-2 6-6 8-6 8M24 26v10" stroke={LC_GOLD} strokeWidth="2" fill="none" strokeLinecap="round" />
     </Base>
   );
 }
 function IconFridge() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="12" y="6" width="24" height="36" rx="3" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <line x1="12" y1="20" x2="36" y2="20" stroke={INK} strokeWidth="2.2" />
-      <line x1="30" y1="10" x2="30" y2="16" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="30" y1="24" x2="30" y2="32" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="12" y="6" width="24" height="36" rx="3" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <line x1="12" y1="20" x2="36" y2="20" stroke={LC_INK} strokeWidth="2.2" />
+      <line x1="30" y1="10" x2="30" y2="16" stroke={LC_GOLD} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="30" y1="24" x2="30" y2="32" stroke={LC_GOLD} strokeWidth="2.4" strokeLinecap="round" />
     </Base>
   );
 }
 function IconWasher() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="8" y="8" width="32" height="32" rx="4" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <circle cx="18" cy="14" r="1.6" fill={GOLD} />
-      <circle cx="24" cy="14" r="1.6" fill={GOLD} />
-      <circle cx="24" cy="27" r="9" fill="none" stroke={GOLD} strokeWidth="2.4" />
-      <path d="M19 27a5 5 0 0 0 10 0" fill="none" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
+      <rect x="8" y="8" width="32" height="32" rx="4" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="18" cy="14" r="1.6" fill={LC_GOLD} />
+      <circle cx="24" cy="14" r="1.6" fill={LC_GOLD} />
+      <circle cx="24" cy="27" r="9" fill="none" stroke={LC_GOLD} strokeWidth="2.4" />
+      <path d="M19 27a5 5 0 0 0 10 0" fill="none" stroke={LC_GOLD} strokeWidth="2" strokeLinecap="round" />
     </Base>
   );
 }
 function IconFloor() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="6" y="14" width="36" height="22" rx="2" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <line x1="6" y1="22" x2="42" y2="22" stroke={GOLD} strokeWidth="1.6" />
-      <line x1="6" y1="29" x2="42" y2="29" stroke={GOLD} strokeWidth="1.6" />
-      <line x1="16" y1="14" x2="16" y2="22" stroke={GOLD} strokeWidth="1.6" />
-      <line x1="30" y1="22" x2="30" y2="29" stroke={GOLD} strokeWidth="1.6" />
-      <line x1="22" y1="29" x2="22" y2="36" stroke={GOLD} strokeWidth="1.6" />
+      <rect x="6" y="14" width="36" height="22" rx="2" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <line x1="6" y1="22" x2="42" y2="22" stroke={LC_GOLD} strokeWidth="1.6" />
+      <line x1="6" y1="29" x2="42" y2="29" stroke={LC_GOLD} strokeWidth="1.6" />
+      <line x1="16" y1="14" x2="16" y2="22" stroke={LC_GOLD} strokeWidth="1.6" />
+      <line x1="30" y1="22" x2="30" y2="29" stroke={LC_GOLD} strokeWidth="1.6" />
+      <line x1="22" y1="29" x2="22" y2="36" stroke={LC_GOLD} strokeWidth="1.6" />
     </Base>
   );
 }
 function IconKitchen() {
   return (
     <Base viewBox="0 0 48 48">
-      <path d="M14 10h20l-4 10H18Z" fill={CREAM} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <line x1="24" y1="20" x2="24" y2="28" stroke={INK} strokeWidth="2.2" />
-      <rect x="8" y="28" width="32" height="10" rx="2" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <circle cx="16" cy="33" r="2.4" fill={GOLD} />
-      <circle cx="24" cy="33" r="2.4" fill={GOLD} />
-      <circle cx="32" cy="33" r="2.4" fill={GOLD} />
+      <path d="M14 10h20l-4 10H18Z" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <line x1="24" y1="20" x2="24" y2="28" stroke={LC_INK} strokeWidth="2.2" />
+      <rect x="8" y="28" width="32" height="10" rx="2" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="16" cy="33" r="2.4" fill={LC_GOLD} />
+      <circle cx="24" cy="33" r="2.4" fill={LC_GOLD} />
+      <circle cx="32" cy="33" r="2.4" fill={LC_GOLD} />
     </Base>
   );
 }
 function IconWallpad() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="13" y="6" width="22" height="36" rx="4" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <rect x="17" y="11" width="14" height="20" rx="2" fill={CREAM} stroke={GOLD} strokeWidth="1.8" />
-      <circle cx="24" cy="36" r="1.8" fill={GOLD} />
+      <rect x="13" y="6" width="22" height="36" rx="4" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <rect x="17" y="11" width="14" height="20" rx="2" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.8" />
+      <circle cx="24" cy="36" r="1.8" fill={LC_GOLD} />
     </Base>
   );
 }
 function IconSwitch() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="10" y="18" width="28" height="16" rx="8" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <circle cx="30" cy="26" r="6" fill={GOLD} />
-      <path d="M24 10a6 6 0 0 1 6 0M20 8l2 3M34 8l-2 3" stroke={GOLD} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <rect x="10" y="18" width="28" height="16" rx="8" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="30" cy="26" r="6" fill={LC_GOLD} />
+      <path d="M24 10a6 6 0 0 1 6 0M20 8l2 3M34 8l-2 3" stroke={LC_GOLD} strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </Base>
   );
 }
 function IconVent() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="6" y="6" width="36" height="36" rx="5" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <circle cx="24" cy="24" r="3" fill={GOLD} />
+      <rect x="6" y="6" width="36" height="36" rx="5" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="24" cy="24" r="3" fill={LC_GOLD} />
       <path
         d="M24 24c0-6 5-9 9-7M24 24c6 0 9 5 7 9M24 24c0 6-5 9-9 7M24 24c-6 0-9-5-7-9"
-        stroke={GOLD} strokeWidth="2.2" fill="none" strokeLinecap="round"
+        stroke={LC_GOLD} strokeWidth="2.2" fill="none" strokeLinecap="round"
       />
     </Base>
   );
@@ -375,16 +383,16 @@ function IconVent() {
 function IconExpand() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="14" y="14" width="20" height="20" rx="3" fill="none" stroke={INK} strokeWidth="2.2" />
-      <path d="M14 14L6 6M34 14l8-8M14 34l-8 8M34 34l8 8" stroke={GOLD} strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="14" y="14" width="20" height="20" rx="3" fill="none" stroke={LC_INK} strokeWidth="2.2" />
+      <path d="M14 14L6 6M34 14l8-8M14 34l-8 8M34 34l8 8" stroke={LC_GOLD} strokeWidth="2.4" strokeLinecap="round" />
     </Base>
   );
 }
 function IconCheckDefault() {
   return (
     <Base viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="18" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <path d="M16 25l6 6 12-14" fill="none" stroke={GOLD} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="18" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <path d="M16 25l6 6 12-14" fill="none" stroke={LC_GOLD} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </Base>
   );
 }
@@ -428,49 +436,49 @@ export function matchItemIcon(line: string): ItemIconKey {
 function IconSubway() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="8" y="10" width="32" height="22" rx="6" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <circle cx="17" cy="20" r="3" fill={CREAM} stroke={GOLD} strokeWidth="1.8" />
-      <circle cx="31" cy="20" r="3" fill={CREAM} stroke={GOLD} strokeWidth="1.8" />
-      <line x1="8" y1="32" x2="40" y2="32" stroke={INK} strokeWidth="2.2" />
-      <circle cx="14" cy="37" r="2.6" fill={INK} />
-      <circle cx="34" cy="37" r="2.6" fill={INK} />
+      <rect x="8" y="10" width="32" height="22" rx="6" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="17" cy="20" r="3" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.8" />
+      <circle cx="31" cy="20" r="3" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.8" />
+      <line x1="8" y1="32" x2="40" y2="32" stroke={LC_INK} strokeWidth="2.2" />
+      <circle cx="14" cy="37" r="2.6" fill={LC_INK} />
+      <circle cx="34" cy="37" r="2.6" fill={LC_INK} />
     </Base>
   );
 }
 function IconBus() {
   return (
     <Base viewBox="0 0 48 48">
-      <rect x="6" y="12" width="36" height="20" rx="4" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <rect x="10" y="16" width="7" height="6" fill={CREAM} stroke={GOLD} strokeWidth="1.5" />
-      <rect x="20.5" y="16" width="7" height="6" fill={CREAM} stroke={GOLD} strokeWidth="1.5" />
-      <rect x="31" y="16" width="7" height="6" fill={CREAM} stroke={GOLD} strokeWidth="1.5" />
-      <circle cx="14" cy="36" r="2.6" fill={INK} />
-      <circle cx="34" cy="36" r="2.6" fill={INK} />
+      <rect x="6" y="12" width="36" height="20" rx="4" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <rect x="10" y="16" width="7" height="6" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.5" />
+      <rect x="20.5" y="16" width="7" height="6" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.5" />
+      <rect x="31" y="16" width="7" height="6" fill={LC_FACE2} stroke={LC_GOLD} strokeWidth="1.5" />
+      <circle cx="14" cy="36" r="2.6" fill={LC_INK} />
+      <circle cx="34" cy="36" r="2.6" fill={LC_INK} />
     </Base>
   );
 }
 function IconShopping() {
   return (
     <Base viewBox="0 0 48 48">
-      <path d="M14 18h20l-2 20H16Z" fill={CREAM} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <path d="M18 18v-4a6 6 0 0 1 12 0v4" fill="none" stroke={GOLD} strokeWidth="2.2" />
+      <path d="M14 18h20l-2 20H16Z" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M18 18v-4a6 6 0 0 1 12 0v4" fill="none" stroke={LC_GOLD} strokeWidth="2.2" />
     </Base>
   );
 }
 function IconPark() {
   return (
     <Base viewBox="0 0 48 48">
-      <circle cx="24" cy="18" r="13" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-      <rect x="21" y="28" width="6" height="12" fill={GOLD} />
+      <circle cx="24" cy="18" r="13" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" />
+      <rect x="21" y="28" width="6" height="12" fill={LC_GOLD} />
     </Base>
   );
 }
 function IconSchool() {
   return (
     <Base viewBox="0 0 48 48">
-      <path d="M24 10 44 18 24 26 4 18Z" fill={CREAM} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <line x1="38" y1="20" x2="38" y2="32" stroke={GOLD} strokeWidth="2" strokeLinecap="round" />
-      <circle cx="38" cy="34" r="2" fill={GOLD} />
+      <path d="M24 10 44 18 24 26 4 18Z" fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" strokeLinejoin="round" />
+      <line x1="38" y1="20" x2="38" y2="32" stroke={LC_GOLD} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="38" cy="34" r="2" fill={LC_GOLD} />
     </Base>
   );
 }
@@ -479,9 +487,9 @@ function IconPin() {
     <Base viewBox="0 0 48 48">
       <path
         d="M24 6c8 0 14 6 14 14 0 10-14 22-14 22S10 30 10 20C10 12 16 6 24 6Z"
-        fill={CREAM} stroke={INK} strokeWidth="2.2" strokeLinejoin="round"
+        fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" strokeLinejoin="round"
       />
-      <circle cx="24" cy="20" r="5" fill={GOLD} />
+      <circle cx="24" cy="20" r="5" fill={LC_GOLD} />
     </Base>
   );
 }

@@ -186,7 +186,7 @@ function PhotoCard({
             return (
               <li key={i} className={styles.photoCardItem}>
                 <span className={styles.photoCardIcon}>
-                  {Icon ? <Icon /> : <Check size={16} color="#C9A15B" strokeWidth={2.6} />}
+                  {Icon ? <Icon /> : <Check size={16} color="#8A5F1B" strokeWidth={2.6} />}
                 </span>
                 <span className={i === 0 ? styles.photoCardItemStrong : undefined}>{line}</span>
               </li>
@@ -376,7 +376,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
                 return (
                   <div key={item.key} className={styles.infoCard} data-reveal-card>
                     <div className={styles.infoIconWrap}>
-                      <Icon size={20} color="#C9A15B" strokeWidth={1.8} />
+                      <Icon size={20} color="#8A5F1B" strokeWidth={1.8} />
                     </div>
                     <div className={styles.infoTextWrap}>
                       <div className={styles.infoLabel}>{item.label}</div>

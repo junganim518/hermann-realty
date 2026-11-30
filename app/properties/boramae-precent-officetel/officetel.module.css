@@ -10,14 +10,28 @@
 .root {
   --of-bg: #0F0F10;           /* 페이지 배경 */
   --of-bg-alt: #17171A;       /* 교차 섹션 배경 */
-  --of-card-bg: #1E1E22;      /* 카드/입력칸 배경 */
-  --of-table-head-bg: #25252A;/* 표 항목 열 배경 */
-  --of-border: #2E2E34;       /* 테두리 */
+  --of-dark-surface: #1E1E22; /* 어두운 바탕 위에 남겨두는 요소(모자이크 타일 등) 전용 — 카드 아님 */
+  --of-border: #2E2E34;       /* 어두운 요소용 테두리 */
   --of-text: #F2EEE6;         /* 본문 글자 (bg 대비 약 17:1) */
   --of-text-soft: #B3ADA3;    /* 보조 글자 (bg 대비 약 7.3:1) */
-  --of-gold: #C9A15B;         /* 포인트 골드 */
+  --of-gold: #C9A15B;         /* 포인트 골드(어두운 바탕 위) */
   --of-btn: #c47c30;          /* 버튼(사이트 공통 주황 톤 유지) */
   --of-btn-hover: #a8642a;
+
+  /* 카드 전용 색상(크림 베이지) — 페이지/섹션 바탕은 위 --of-bg*로 그대로 검정 유지,
+     카드 계열(핵심 정보/단지 개요 표/품목/입지 카드 글 영역/추천/FAQ/문의 폼 등)만 이 토큰 참조.
+     대비 비율(흰 배경 아님, #F3EBDD 기준): 본문 10.99:1, 보조 글자 5.44:1, 카드 골드 4.75:1 — 모두 4.5:1 이상. */
+  --of-card-bg: #F3EBDD;        /* 카드 배경(크림 베이지) */
+  --of-card-bg-alt: #E9DEC8;    /* 표 항목 열, 아이콘 배지, 칩 등 약간 진한 베이지 */
+  --of-card-border: #E0D2B8;    /* 카드 테두리 */
+  --of-card-text: #3A2F26;      /* 카드 본문 글자(진한 갈색) */
+  --of-card-text-soft: #6B5C4B; /* 카드 보조 글자 */
+  --of-card-gold: #8A5F1B;      /* 카드 위 골드 계열 글자/아이콘(대비 확보용으로 어둡게) */
+  --of-card-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); /* 어두운 섹션 배경 위에서 카드가 떠 보이도록 */
+
+  --of-input-bg: #FFFDF8;          /* 입력칸 배경(카드보다 한 단계 밝게) */
+  --of-input-border: #D8C8AA;      /* 입력칸 테두리 */
+  --of-input-placeholder: #8B7B66; /* 플레이스홀더(입력칸 배경 대비 약 4:1) */
 
   font-family: var(--of-font-sans), 'Pretendard', sans-serif;
   background: var(--of-bg);
@@ -111,17 +125,17 @@
 .infoGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (min-width: 768px) { .infoGrid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
 .infoCard {
-  display: flex; align-items: center; gap: 14px; background: var(--of-card-bg); border: 1px solid var(--of-border);
-  border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  display: flex; align-items: center; gap: 14px; background: var(--of-card-bg); border: 1px solid var(--of-card-border);
+  border-radius: 16px; padding: 16px 18px; box-shadow: var(--of-card-shadow);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .infoIconWrap {
-  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: rgba(201,161,91,0.16);
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--of-card-bg-alt);
   display: flex; align-items: center; justify-content: center;
 }
 .infoTextWrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.infoLabel { font-size: 14px; font-weight: 500; color: var(--of-text-soft); }
-.infoValue { font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 18px; color: var(--of-text); line-height: 1.3; }
+.infoLabel { font-size: 14px; font-weight: 500; color: var(--of-card-text-soft); }
+.infoValue { font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 18px; color: var(--of-card-text); line-height: 1.3; }
 @media (min-width: 768px) { .infoValue { font-size: 20px; } }
 @media (hover: hover) and (pointer: fine) {
   .infoCard:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
@@ -132,18 +146,18 @@
 @media (max-width: 767px) { .benefitGrid { grid-template-columns: 1fr; gap: 20px; } }
 .benefitIlluWrap {
   width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 20px; padding: 16px; box-sizing: border-box;
+  background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 20px; padding: 16px; box-sizing: border-box;
 }
 .benefitIlluWrap svg { width: 100%; height: 100%; }
 .benefitCard {
-  position: relative; background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 20px;
-  padding: 28px 26px; margin-top: 8px; overflow: hidden;
+  position: relative; background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 20px;
+  padding: 28px 26px; margin-top: 8px; overflow: hidden; box-shadow: var(--of-card-shadow);
 }
 @media (min-width: 768px) { .benefitCard { padding: 40px 44px; } }
 .benefitCard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--of-gold); }
-.benefitTitle { font-family: var(--of-font-serif), serif; font-size: 22px; font-weight: 700; color: var(--of-gold); margin: 0 0 14px; }
+.benefitTitle { font-family: var(--of-font-serif), serif; font-size: 22px; font-weight: 700; color: var(--of-card-gold); margin: 0 0 14px; }
 @media (min-width: 768px) { .benefitTitle { font-size: 26px; } }
-.benefitBody { font-size: 17px; color: var(--of-text); line-height: 1.85; margin: 0; white-space: pre-line; }
+.benefitBody { font-size: 17px; color: var(--of-card-text); line-height: 1.85; margin: 0; white-space: pre-line; }
 @media (min-width: 768px) { .benefitBody { font-size: 18px; } }
 
 /* ── 단지 개요: 사진 | 표 2열 ──
@@ -158,12 +172,12 @@
 @media (max-width: 1023px) { .complexPhotoWrap { min-height: 0; height: 240px; border-radius: 16px; } }
 .complexPhotoImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .complexTableOnly { max-width: 760px; margin: 0 auto; }
-.overviewTable { border-radius: 18px; overflow: hidden; border: 1px solid var(--of-border); }
-.overviewRow { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--of-border); }
+.overviewTable { border-radius: 18px; overflow: hidden; border: 1px solid var(--of-card-border); }
+.overviewRow { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--of-card-border); }
 .overviewRow:last-child { border-bottom: none; }
 .overviewRow.full { grid-template-columns: 1fr; }
-.overviewLabel { background: var(--of-table-head-bg); font-weight: 700; color: var(--of-text); padding: 16px 20px; font-size: 16px; display: flex; align-items: center; }
-.overviewValue { background: var(--of-card-bg); padding: 16px 20px; font-size: 16px; color: var(--of-text); line-height: 1.75; display: flex; align-items: center; }
+.overviewLabel { background: var(--of-card-bg-alt); font-weight: 700; color: var(--of-card-text); padding: 16px 20px; font-size: 16px; display: flex; align-items: center; }
+.overviewValue { background: var(--of-card-bg); padding: 16px 20px; font-size: 16px; color: var(--of-card-text); line-height: 1.75; display: flex; align-items: center; }
 @media (min-width: 768px) {
   .overviewLabel, .overviewValue { font-size: 17px; padding: 18px 24px; }
 }
@@ -178,18 +192,18 @@
 @media (min-width: 1024px) { .itemsGrid { grid-template-columns: repeat(4, 1fr); } }
 .itemCard {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
-  background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 16px; padding: 24px 14px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.3); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 16px; padding: 24px 14px;
+  box-shadow: var(--of-card-shadow); transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .itemCard:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
+  .itemCard:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.5); }
 }
 .itemCardIconWrap {
-  width: 52px; height: 52px; border-radius: 50%; background: rgba(201,161,91,0.16);
+  width: 52px; height: 52px; border-radius: 50%; background: var(--of-card-bg-alt);
   display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;
 }
 .itemCardIconWrap svg { width: 100%; height: 100%; }
-.itemCardText { font-size: 15px; color: var(--of-text); font-weight: 500; line-height: 1.4; }
+.itemCardText { font-size: 15px; color: var(--of-card-text); font-weight: 500; line-height: 1.4; }
 @media (min-width: 768px) { .itemCardText { font-size: 16px; } }
 
 .checkItemStrong { font-weight: 700; }
@@ -215,7 +229,7 @@
 .mosaicBig { grid-column: 1 / 3; grid-row: 1 / 3; }
 .mosaicTile {
   position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px;
-  border: 1px solid var(--of-border); padding: 0; background: var(--of-card-bg); cursor: pointer;
+  border: 1px solid var(--of-border); padding: 0; background: var(--of-dark-surface); cursor: pointer;
 }
 .mosaicImg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
 @media (hover: hover) and (pointer: fine) {
@@ -234,12 +248,12 @@
 /* ── 평면도 ── */
 .floorplanRow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .floorplanCard {
-  display: block; flex: 1 1 320px; max-width: 480px; text-align: left; border: 1px solid var(--of-border); cursor: pointer;
-  background: var(--of-card-bg); border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  display: block; flex: 1 1 320px; max-width: 480px; text-align: left; border: 1px solid var(--of-card-border); cursor: pointer;
+  background: var(--of-card-bg); border-radius: 16px; padding: 16px; box-shadow: var(--of-card-shadow);
 }
-.floorplanImgWrap { position: relative; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--of-border); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.floorplanImgWrap { position: relative; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--of-card-border); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .floorplanImg { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.floorplanMeta { margin-top: 12px; font-size: 15px; color: var(--of-text-soft); line-height: 1.6; }
+.floorplanMeta { margin-top: 12px; font-size: 15px; color: var(--of-card-text-soft); line-height: 1.6; }
 .floorplanNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 20px 0 0; }
 
 /* ── 입지·주거 환경 photo-card: "이미지 영역 + 글 영역" 2단 ──
@@ -289,15 +303,18 @@
 }
 @media (min-width: 768px) { .photoCardTitle { font-size: 24px; } }
 
-.photoCardBody { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px; }
+.photoCardBody {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px;
+  background: var(--of-card-bg); color: var(--of-card-text);
+}
 @media (max-width: 767px) { .photoCardBody { padding: 18px; } }
 .photoCardList { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.photoCardItem { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--of-text); line-height: 1.6; }
+.photoCardItem { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--of-card-text); line-height: 1.6; }
 @media (min-width: 768px) { .photoCardItem { font-size: 16px; } }
-.photoCardItemStrong { font-weight: 700; font-size: 16px; color: var(--of-text); }
+.photoCardItemStrong { font-weight: 700; font-size: 16px; color: var(--of-card-text); }
 @media (min-width: 768px) { .photoCardItemStrong { font-size: 17px; } }
 .photoCardIcon {
-  flex-shrink: 0; width: 18px; height: 18px; border-radius: 6px; background: rgba(201,161,91,0.22);
+  flex-shrink: 0; width: 18px; height: 18px; border-radius: 6px; background: var(--of-card-bg-alt);
   display: flex; align-items: center; justify-content: center; padding: 3px; box-sizing: border-box; margin-top: 1px;
 }
 .photoCardIcon svg { width: 100%; height: 100%; }
@@ -319,14 +336,14 @@
   .targetGrid[data-count="1"] { grid-template-columns: minmax(0, 360px); justify-content: center; }
 }
 .targetCard {
-  min-height: 260px; background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 18px;
+  min-height: 260px; background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 18px;
   padding: 28px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  box-shadow: var(--of-card-shadow);
 }
 .targetCardIcon { width: 72px; height: 72px; }
 .targetCardIcon svg { width: 100%; height: 100%; display: block; }
-.targetCardTitle { font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 24px; color: var(--of-text); margin: 0; }
-.targetCardDesc { font-size: 18px; color: var(--of-text-soft); line-height: 1.6; margin: 0; }
+.targetCardTitle { font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 24px; color: var(--of-card-text); margin: 0; }
+.targetCardDesc { font-size: 18px; color: var(--of-card-text-soft); line-height: 1.6; margin: 0; }
 
 .sectionNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 28px 0 0; }
 
@@ -357,24 +374,24 @@
 
 /* ── FAQ ── */
 .faqItem {
-  background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 16px; margin-bottom: 14px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.3); overflow: hidden;
+  background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 16px; margin-bottom: 14px;
+  box-shadow: var(--of-card-shadow); overflow: hidden;
 }
 .faqQ {
   display: flex; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer;
-  font-size: 16px; font-weight: 700; color: var(--of-text); list-style: none;
+  font-size: 16px; font-weight: 700; color: var(--of-card-text); list-style: none;
 }
 @media (min-width: 768px) { .faqQ { font-size: 17px; padding: 20px 24px; } }
 .faqQ::-webkit-details-marker { display: none; }
 .faqBadge {
-  flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--of-gold); color: #1a1a1a;
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--of-card-gold); color: var(--of-card-bg);
   font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center;
   font-family: var(--of-font-serif), serif;
 }
 .faqQText { flex: 1; }
-.faqToggle { flex-shrink: 0; font-size: 22px; font-weight: 300; color: var(--of-gold); transition: transform 0.2s ease; }
+.faqToggle { flex-shrink: 0; font-size: 22px; font-weight: 300; color: var(--of-card-gold); transition: transform 0.2s ease; }
 .faqItem[open] .faqToggle { transform: rotate(45deg); }
-.faqA { padding: 0 20px 20px 64px; font-size: 16px; color: var(--of-text-soft); line-height: 1.85; white-space: pre-line; }
+.faqA { padding: 0 20px 20px 64px; font-size: 16px; color: var(--of-card-text-soft); line-height: 1.85; white-space: pre-line; }
 @media (min-width: 768px) { .faqA { font-size: 17px; padding: 0 24px 22px 68px; } }
 @media (max-width: 480px) { .faqA { padding-left: 20px; } }
 
@@ -391,16 +408,16 @@
 .inquiryLead { font-size: 17px; color: var(--of-text-soft); line-height: 1.85; margin: 0 0 30px; }
 .contactRow { display: flex; align-items: center; gap: 14px; }
 .contactIconWrap { width: 48px; height: 48px; background: var(--of-btn); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.contactIconWrapSoft { width: 48px; height: 48px; background: var(--of-card-bg); border: 1px solid var(--of-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.contactIconWrapSoft { width: 48px; height: 48px; background: var(--of-dark-surface); border: 1px solid var(--of-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .contactLabel { font-size: 13px; color: var(--of-text-soft); margin-bottom: 3px; }
 .contactValue { font-size: 19px; font-weight: 700; color: var(--of-text); }
 .contactValueSoft { font-size: 16px; font-weight: 600; color: var(--of-text); }
 .inquiryCard {
-  background: var(--of-card-bg); border-radius: 20px; padding: 28px 24px; border: 1px solid var(--of-border);
-  box-shadow: 0 10px 32px rgba(0,0,0,0.4);
+  background: var(--of-card-bg); border-radius: 20px; padding: 28px 24px; border: 1px solid var(--of-card-border);
+  box-shadow: var(--of-card-shadow);
 }
 @media (min-width: 768px) { .inquiryCard { padding: 36px; } }
-.inquiryCardTitle { font-family: var(--of-font-serif), serif; font-size: 20px; font-weight: 700; color: var(--of-text); margin: 0 0 22px; }
+.inquiryCardTitle { font-family: var(--of-font-serif), serif; font-size: 20px; font-weight: 700; color: var(--of-card-text); margin: 0 0 22px; }
 
 /* ── 모바일 하단 고정 문의 바 ── */
 .mobileBar {
