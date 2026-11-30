@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Fragment, type ReactNode } from 'react';
 import { Phone, MapPin, Check, Home, Ruler, Tag, CalendarCheck, Settings2, Car, Bath, Receipt, FileCheck } from 'lucide-react';
 import OfficetelInquiryForm from './OfficetelInquiryForm';
 import RevealObserver from './RevealObserver';
@@ -116,6 +116,32 @@ export function classifyLocationLine(line: string): LocationGroup {
   if (TRANSPORT_KEYS.some(k => line.includes(k))) return 'transport';
   if (SCHOOL_KEYS.some(k => line.includes(k))) return 'school';
   return 'infra';
+}
+
+// 히어로 제목 줄바꿈 — title 데이터 자체(메타데이터/JSON-LD/관리자 화면에 쓰이는 원본 문자열)는
+// 건드리지 않고, 이 h1 렌더링에서만 줄을 나눈다. "\n"이 있으면 그 자리에서, 없으면 "오피스텔" 단어
+// 바로 앞 공백에서 한 번만 나누고, 그 단어가 없으면 원래 문자열 그대로(자연 줄바꿈에 맡김).
+function renderHeroTitle(title: string): ReactNode {
+  if (title.includes('\n')) {
+    const lines = title.split('\n');
+    return lines.map((line, i) => (
+      <Fragment key={i}>
+        {line}
+        {i < lines.length - 1 && <br />}
+      </Fragment>
+    ));
+  }
+  const idx = title.indexOf('오피스텔');
+  if (idx > 0 && title[idx - 1] === ' ') {
+    return (
+      <>
+        {title.slice(0, idx - 1)}
+        <br />
+        {title.slice(idx)}
+      </>
+    );
+  }
+  return title;
 }
 
 function SectionHead({ eyebrow, title, sub, icon }: { eyebrow: string; title: string; sub?: string; icon?: React.ReactNode }) {
@@ -320,7 +346,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
         <div className={styles.heroSplit}>
           <div className={styles.heroLeft}>
             <div className={styles.heroBadge}>BORAMAE · OFFICETEL · 특별분양</div>
-            <h1 className={styles.heroTitle}>{title}</h1>
+            <h1 className={styles.heroTitle}>{renderHeroTitle(title)}</h1>
             {data.summary_text && (
               <p className={styles.heroSummary}>{data.summary_text}</p>
             )}
