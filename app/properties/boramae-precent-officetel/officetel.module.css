@@ -146,32 +146,18 @@
 .benefitBody { font-size: 17px; color: var(--of-text); line-height: 1.85; margin: 0; white-space: pre-line; }
 @media (min-width: 768px) { .benefitBody { font-size: 18px; } }
 
-/* ── 단지 개요: 풀폭 배너 + 표 ──
-   표 카드를 사진 위에 absolute로 얹지 않는다 — 사진은 배경(position:absolute, 컨테이너 전체를 덮음),
-   표는 일반 흐름(complexBannerInner)에 둬서 컨테이너 높이가 표 높이에 맞춰 자동으로 늘어나고,
-   사진은 그 늘어난 높이에 맞춰 함께 늘어난다(min-height는 최소값일 뿐, 표가 넘치지 않음). */
-.complexBannerWrap { position: relative; border-radius: 20px; overflow: hidden; }
-.complexBannerPhotoWrap { position: absolute; inset: 0; z-index: 0; }
-.complexBannerBgImg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.complexBannerClickArea { position: absolute; inset: 0; z-index: 1; background: transparent; border: none; padding: 0; margin: 0; cursor: pointer; }
-.complexBannerInner {
-  position: relative; z-index: 2; min-height: 460px; box-sizing: border-box;
-  display: flex; justify-content: flex-end; align-items: flex-start; padding: 40px;
+/* ── 단지 개요: 사진 | 표 2열 ──
+   표를 사진 위에 얹지 않고 오른쪽 열에 별도로 둔다 — 사진은 표 열의 높이(align-items:stretch)에
+   맞춰 늘어나며 최소 460px, 표는 일반 카드로 그대로 보여 사진을 가리지 않는다. */
+.complexGrid { display: grid; grid-template-columns: 55% 45%; gap: 24px; align-items: stretch; }
+@media (max-width: 1023px) { .complexGrid { grid-template-columns: 1fr; gap: 16px; } }
+.complexPhotoWrap {
+  position: relative; display: block; width: 100%; min-height: 460px; border: none; padding: 0; margin: 0;
+  cursor: pointer; border-radius: 20px; overflow: hidden; box-sizing: border-box;
 }
-.complexBannerTableWrap {
-  width: 100%; max-width: 520px; box-sizing: border-box;
-  background: rgba(23,23,26,0.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  border-radius: 16px; padding: 4px; border: 1px solid var(--of-border);
-}
-@media (max-width: 1023px) {
-  .complexBannerWrap { border-radius: 16px; }
-  .complexBannerPhotoWrap { position: relative; height: 240px; }
-  .complexBannerInner { position: static; min-height: 0; display: block; padding: 0; }
-  .complexBannerTableWrap {
-    max-width: 100%; background: var(--of-card-bg); backdrop-filter: none;
-    border-radius: 0 0 16px 16px; border-top: none;
-  }
-}
+@media (max-width: 1023px) { .complexPhotoWrap { min-height: 0; height: 240px; border-radius: 16px; } }
+.complexPhotoImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.complexTableOnly { max-width: 760px; margin: 0 auto; }
 .overviewTable { border-radius: 18px; overflow: hidden; border: 1px solid var(--of-border); }
 .overviewRow { display: grid; grid-template-columns: 150px 1fr; border-bottom: 1px solid var(--of-border); }
 .overviewRow:last-child { border-bottom: none; }
@@ -256,11 +242,12 @@
 .floorplanMeta { margin-top: 12px; font-size: 15px; color: var(--of-text-soft); line-height: 1.6; }
 .floorplanNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 20px 0 0; }
 
-/* ── 사진이 카드 전체를 채우는 photo-card(입지·주거 환경 4개 카드) ──
+/* ── 입지·주거 환경 photo-card: "이미지 영역 + 글 영역" 2단 ──
    데스크톱(≥900px) 2열 그리드로 명시 고정(auto-fit이 아님 — 카드 최대폭 제한 없음, 컨테이너 1120px
    안에서 균등하게 넓어짐). data-count로 3개(마지막 카드가 2열 전체 차지)/1개(가운데, 좁게)를 보정.
-   카드 안 이미지/일러스트는 절대위치 배경이고, 글 영역(photoCardBody)은 flex로 "일반 흐름"에 있어
-   내용이 많아도 카드 높이가 늘어난다(overflow로 잘리지 않음) — min-height는 최소값일 뿐. */
+   이미지 영역은 항상 고정 비율(16/10)로 선명하게 보이고(불투명 판 없음, 하단 35%만 옅은 그라데이션),
+   글 영역은 이미지 아래 별도 칸(카드 배경색)이라 글이 길어져도 이미지를 가리지 않는다. 같은 행의
+   카드는 align-items:stretch로 높이를 맞추고, 글 영역이 flex:1로 남는 공간을 채운다. */
 .photoCardGrid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: stretch; }
 @media (min-width: 900px) {
   .photoCardGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -268,42 +255,46 @@
   .photoCardGrid[data-count="1"] { grid-template-columns: minmax(0, 640px); justify-content: center; }
 }
 .photoCard {
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-  width: 100%; min-height: 400px; border: 1px solid var(--of-border);
-  border-radius: 20px; overflow: hidden; padding: 0; margin: 0; background: var(--of-card-bg); cursor: default;
-  text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  display: flex; flex-direction: column; width: 100%; border: 1px solid var(--of-border);
+  border-radius: 20px; overflow: hidden; background: var(--of-card-bg);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
 }
-.photoCard:is(button) { cursor: pointer; }
-@media (max-width: 767px) { .photoCard { min-height: 360px; } }
+.photoCardImageWrap {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; flex-shrink: 0;
+  border: none; padding: 0; margin: 0; cursor: default; text-align: left; overflow: hidden;
+}
+.photoCardImageWrap:is(button) { cursor: pointer; }
 .photoCardImg {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
   transition: transform 0.4s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .photoCard:is(button):hover .photoCardImg { transform: scale(1.04); }
+  .photoCardImageWrap:is(button):hover .photoCardImg { transform: scale(1.04); }
 }
 .photoCardIllu { position: absolute; inset: 0; }
 .photoCardIllu svg { width: 100%; height: 100%; display: block; }
-.photoCardOverlay {
-  position: absolute; inset: 0;
-  /* 글이 많아 카드가 세로로 길어질 때도 글자 영역 뒤가 항상 충분히 어둡도록 전환 구간을 넉넉히 잡음 */
-  background: linear-gradient(to top,
-    rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.8) 38%, rgba(0,0,0,0.3) 52%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0.08) 100%);
+/* 이미지 하단 약 35%에만 옅게 — 위쪽 65%는 그라데이션 없이 선명해야 함 */
+.photoCardImageOverlay {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 35%;
+  background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.32) 60%, transparent 100%);
 }
-/* 카드 전체 그라데이션(photoCardOverlay)과 별개로, 글 블록 자체에도 위에서 아래로 짙어지는
-   어두운 배경을 둔다 — 글이 많아 카드가 세로로 길어질 때도(일러스트/사진은 카드 전체를 채우므로)
-   글자 뒤가 항상 충분히 어두워 겹쳐 보이지 않게 하는 이중 안전장치. */
-.photoCardBody {
-  position: relative; z-index: 2; padding: 24px 24px 22px;
-  background: rgba(0,0,0,0.75);
+.photoCardImageCaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 14px 18px; }
+.photoCardEyebrow {
+  display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--of-gold);
+  text-transform: uppercase; margin-bottom: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.6);
 }
-.photoCardTitle { font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 26px; color: #fff; margin: 0 0 12px; }
-@media (min-width: 768px) { .photoCardTitle { font-size: 30px; } }
-@media (max-width: 767px) { .photoCardTitle { font-size: 24px; } }
-.photoCardList { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.photoCardItem { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; color: rgba(255,255,255,0.9); line-height: 1.7; }
+.photoCardTitle {
+  font-family: var(--of-font-serif), serif; font-weight: 700; font-size: 22px; color: #fff; margin: 0;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+@media (min-width: 768px) { .photoCardTitle { font-size: 26px; } }
+
+.photoCardBody { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+@media (max-width: 767px) { .photoCardBody { padding: 20px; } }
+.photoCardList { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.photoCardItem { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; color: var(--of-text); line-height: 1.55; }
 @media (min-width: 768px) { .photoCardItem { font-size: 18px; } }
-.photoCardItemStrong { font-weight: 700; font-size: 18px; color: #fff; }
+.photoCardItemStrong { font-weight: 700; font-size: 18px; color: var(--of-text); }
 @media (min-width: 768px) { .photoCardItemStrong { font-size: 20px; } }
 .photoCardIcon {
   flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; background: rgba(201,161,91,0.22);

@@ -17,10 +17,9 @@ function Base({ viewBox, children, slice }: { viewBox: string; children: ReactNo
   return (
     <svg
       viewBox={viewBox}
-      // xMidYMin: 카드가 글 길이에 따라 세로로 길어져도(slice로 꽉 채우면서) 항상 장면의 "위쪽"이
-      // 기준으로 보이게 한다 — xMidYMid(가운데 기준)였을 때 카드가 세로로 길어지면 장면 중간부가
-      // 과도하게 확대되어 보이면서 주요 사물이 글자 영역까지 내려와 겹치는 문제가 있었다.
-      preserveAspectRatio={slice ? 'xMidYMin slice' : undefined}
+      // photo-card의 이미지 영역은 고정 비율(16/10)이라 카드 안에서 장면이 잘리는 정도가 항상
+      // 일정하다 — 글 블록이 분리된 별도 영역으로 빠졌으므로 가운데 기준(xMidYMid)으로 충분하다.
+      preserveAspectRatio={slice ? 'xMidYMid slice' : undefined}
       aria-hidden="true"
       focusable="false"
       xmlns="http://www.w3.org/2000/svg"

@@ -130,9 +130,10 @@ function SectionHead({ eyebrow, title, sub, icon }: { eyebrow: string; title: st
   );
 }
 
-// "사진이 카드 전체를 채우는" 공용 카드(photo-card) — 입지·주거 환경 4개 카드가 쓴다.
-// 사진이 있으면 사진을, 없으면 전달받은 일러스트 장면을 카드 전체 배경으로 쓰고, 아래쪽으로 갈수록
-// 진해지는 그라데이션 위에 글자를 올린다. 사진일 때만 클릭 시 라이트박스(일러스트는 클릭 비활성).
+// 입지·주거 환경 4개 카드 — "이미지 영역 + 글 영역" 2단 구조. 이미지 영역(사진 또는 일러스트
+// 장면)은 항상 꽉 차게 선명히 보이고(불투명 판 없음), 하단 약 35%에만 옅은 그라데이션을 깔아
+// 영문 소제목·한글 제목만 그 위에 얹는다. 설명 목록은 이미지 아래 별도 글 영역(카드 배경색)에
+// 둬서 이미지를 가리지 않는다. 사진일 때만 클릭 시 라이트박스(일러스트는 클릭 비활성).
 // 캡션에 "이미지컷"이 포함되면 문구는 지우고 작은 배지로만 표시(모자이크/라이트박스와 같은 규칙).
 function PhotoCard({
   eyebrow, title, photo, tagValue, illustration, lines, useCheckIcon, onOpen,
@@ -148,34 +149,37 @@ function PhotoCard({
 }) {
   const parsed = photo ? parsePhotoCaption(photo.caption) : null;
   const isRealPhoto = !!(photo && parsed);
-  const Wrapper: any = isRealPhoto ? 'button' : 'div';
+  const ImageWrapper: any = isRealPhoto ? 'button' : 'div';
 
   return (
-    <Wrapper
-      type={isRealPhoto ? 'button' : undefined}
-      className={styles.photoCard}
-      data-reveal-card
-      onClick={isRealPhoto ? () => onOpen(photo as OfficetelPhoto) : undefined}
-      aria-label={isRealPhoto ? '사진 확대' : undefined}
-    >
-      {isRealPhoto ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={(photo as OfficetelPhoto).url}
-            alt={parsed!.text || `프리센트 오피스텔 ${photoTagLabel(tagValue)}`}
-            loading="lazy"
-            className={styles.photoCardImg}
-          />
-          {parsed!.isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
-        </>
-      ) : (
-        <div className={styles.photoCardIllu}>{illustration}</div>
-      )}
-      <div className={styles.photoCardOverlay} />
+    <div className={styles.photoCard} data-reveal-card>
+      <ImageWrapper
+        type={isRealPhoto ? 'button' : undefined}
+        className={styles.photoCardImageWrap}
+        onClick={isRealPhoto ? () => onOpen(photo as OfficetelPhoto) : undefined}
+        aria-label={isRealPhoto ? '사진 확대' : undefined}
+      >
+        {isRealPhoto ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={(photo as OfficetelPhoto).url}
+              alt={parsed!.text || `프리센트 오피스텔 ${photoTagLabel(tagValue)}`}
+              loading="lazy"
+              className={styles.photoCardImg}
+            />
+            {parsed!.isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
+          </>
+        ) : (
+          <div className={styles.photoCardIllu}>{illustration}</div>
+        )}
+        <div className={styles.photoCardImageOverlay} />
+        <div className={styles.photoCardImageCaption}>
+          <span className={styles.photoCardEyebrow}>{eyebrow}</span>
+          <h3 className={styles.photoCardTitle}>{title}</h3>
+        </div>
+      </ImageWrapper>
       <div className={styles.photoCardBody}>
-        <span className={styles.rowEyebrow}>{eyebrow}</span>
-        <h3 className={styles.photoCardTitle}>{title}</h3>
         <ul className={styles.photoCardList}>
           {lines.map((line, i) => {
             const Icon = useCheckIcon ? null : LOCATION_ICON_MAP[matchLocationIcon(line)];
@@ -190,12 +194,13 @@ function PhotoCard({
           })}
         </ul>
       </div>
-    </Wrapper>
+    </div>
   );
 }
 
-// 단지 개요 — exterior 사진이 있으면 풀폭 배너 카드 위에(데스크톱) 반투명 카드로 표를 얹고,
-// 사진이 없으면 표만 보여준다(일러스트 배경 없음).
+// 단지 개요 — exterior 사진이 있으면 [왼쪽 사진 55% | 오른쪽 표 45%] 2열로, 표를 사진 위에
+// 얹지 않고 별도 열에 둔다(사진은 표 열 높이에 맞춰 늘어남, 최소 460px). 사진이 없으면 표만
+// 가운데 넓게 보여준다.
 function ComplexBanner({
   photo, tagValue, overviewRows, onOpen,
 }: {
@@ -217,25 +222,22 @@ function ComplexBanner({
   );
 
   if (!photo || !parsed) {
-    return <div data-reveal>{table}</div>;
+    return <div className={styles.complexTableOnly} data-reveal>{table}</div>;
   }
 
   return (
-    <div className={styles.complexBannerWrap} data-reveal>
-      <div className={styles.complexBannerPhotoWrap}>
+    <div className={styles.complexGrid} data-reveal>
+      <button type="button" className={styles.complexPhotoWrap} onClick={() => onOpen(photo)} aria-label="사진 확대">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={photo.url}
           alt={parsed.text || `프리센트 오피스텔 ${photoTagLabel(tagValue)}`}
           loading="lazy"
-          className={styles.complexBannerBgImg}
+          className={styles.complexPhotoImg}
         />
         {parsed.isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
-        <button type="button" className={styles.complexBannerClickArea} onClick={() => onOpen(photo)} aria-label="사진 확대" />
-      </div>
-      <div className={styles.complexBannerInner}>
-        <div className={styles.complexBannerTableWrap}>{table}</div>
-      </div>
+      </button>
+      {table}
     </div>
   );
 }
