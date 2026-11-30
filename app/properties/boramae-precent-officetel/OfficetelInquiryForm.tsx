@@ -28,7 +28,7 @@ export default function OfficetelInquiryForm() {
 
     setSubmitting(true);
     const message = [
-      '[오피스텔 특별분양]',
+      '[보라매역 프리센트 오피스텔 특별분양]',
       interest ? `관심 구분: ${interest}` : '',
       memo.trim() ? `문의 내용: ${memo.trim()}` : '',
     ].filter(Boolean).join('\n');
