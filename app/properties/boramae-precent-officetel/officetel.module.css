@@ -185,11 +185,6 @@
 @media (min-width: 768px) {
   .overviewLabel, .overviewValue { font-size: 17px; padding: 18px 24px; }
 }
-@media (max-width: 480px) {
-  .overviewRow:not(.full) { grid-template-columns: 1fr; }
-  .overviewLabel { padding-bottom: 4px; }
-}
-
 /* ── 기본 제공 품목: 아이콘 카드 그리드 ── */
 .itemsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 @media (min-width: 600px) { .itemsGrid { grid-template-columns: repeat(3, 1fr); } }
@@ -244,11 +239,6 @@
   display: flex; align-items: center; justify-content: center; text-align: center;
   font-size: 17px; font-weight: 700; font-family: var(--of-font-serif), serif; padding: 12px;
 }
-@media (max-width: 639px) {
-  .mosaicFull { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(110px, 1fr)); }
-  .mosaicBig { grid-column: 1 / 3; grid-row: 1 / 2; }
-}
-
 /* ── 평면도 ── */
 .floorplanRow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .floorplanCard {
@@ -397,7 +387,6 @@
 .faqItem[open] .faqToggle { transform: rotate(45deg); }
 .faqA { padding: 0 20px 20px 64px; font-size: 16px; color: var(--of-card-text-soft); line-height: 1.85; white-space: pre-line; }
 @media (min-width: 768px) { .faqA { font-size: 17px; padding: 0 24px 22px 68px; } }
-@media (max-width: 480px) { .faqA { padding-left: 20px; } }
 
 /* ── 추가 소개 ── */
 .introText { font-size: 17px; color: var(--of-text); line-height: 1.9; margin: 0; white-space: pre-line; }
@@ -470,4 +459,125 @@
 @media (prefers-reduced-motion: reduce) {
   .jsReveal :global([data-reveal]),
   .jsReveal :global([data-reveal-card]) { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   모바일(≤768px) 전용 — 페이지가 너무 길고, 사진이 세로로 길게 잘려 보이고,
+   일러스트·아이콘이 과대하고, 글씨가 크고, 섹션마다 간격/크기가 제각각이라는
+   피드백 정리. 데스크톱(769px+)은 위에서 정의한 스타일 그대로 — 아래는 전부
+   max-width:768px 안에서만 override한다(데스크톱 규칙은 건드리지 않음).
+   공통 토큰을 .root에 재정의해 섹션마다 패딩/글자 크기가 통일되게 한다.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .root {
+    --m-pad: 36px;          /* 섹션 위아래 패딩 */
+    --m-title: 24px;        /* 섹션 제목(h2) */
+    --m-title-gap: 20px;    /* 제목과 내용 사이 */
+    --m-eyebrow: 12px;      /* 영문 라벨 */
+    --m-card-pad: 16px;     /* 카드 안 패딩 */
+    --m-radius: 14px;       /* 카드 모서리 */
+    --m-gap: 12px;          /* 카드 간 간격 */
+    --m-body: 16px;         /* 본문 글자 */
+    --m-list: 15px;         /* 카드 안 목록/설명 */
+    --m-card-title: 19px;   /* 카드 제목(18~20px 범위) */
+    --m-soft: 14px;         /* 보조 글자 최소값 */
+  }
+
+  /* ── 섹션 공통 — eyebrow/titleBar 자체 여백은 토큰(제목-내용 20px)과 별개라 추가로 조인다 ── */
+  .sectionLight, .sectionAlt { padding: var(--m-pad) 0; }
+  .sectionHead { margin-bottom: var(--m-title-gap); }
+  .sectionTitle { font-size: var(--m-title); }
+  .eyebrow { font-size: var(--m-eyebrow); margin-bottom: 6px; }
+  .titleBar { margin-top: 10px; }
+
+  /* ── 1) 히어로: 사진 240px 이내 유지 + 초점 보정, 배지/버튼 간격 압축으로 전체 높이 단축 ── */
+  .heroRight img { object-position: center 35%; }
+  .heroLeft { padding: 20px 20px 20px; }
+  .heroBadge { margin-bottom: 8px; }
+  .heroSpecRow { margin: 8px 0 10px; gap: 8px; }
+  .ctaGroup { gap: 8px; }
+
+  /* ── 2) 숫자 띠: 2×2 유지, 패딩/글자만 축소 ── */
+  .statsBand { padding: 10px 0; }
+  .statValue { font-size: 20px; }
+  .statLabel { font-size: 13px; margin-top: 4px; } /* 설명 — 14px 예외 허용 항목 */
+
+  /* ── 3) 핵심 정보 카드: 2열 → 1열 가로형 컴팩트 행(아이콘 왼쪽, 라벨/값 오른쪽) ── */
+  .infoGrid { grid-template-columns: 1fr; gap: 8px; }
+  .infoCard { padding: 7px 14px; gap: 10px; border-radius: var(--m-radius); }
+
+  /* ── 4) 사진 갤러리: 2열 정사각형(1:1) 타일 — "큰 1장 + 작은 4장" 배치 제거 ──
+     mosaicVisible 데이터/개수(최대 5장, 초과분은 마지막 타일 "+N장 더보기")는 그대로 — 여기서는
+     그리드 비율과 큰 타일 취급만 해제한다. 2열이라 5장이면 2,2,1행으로 쌓인다. */
+  .mosaicFull, .mosaicSimple { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; gap: 6px; }
+  .mosaicFull .mosaicTile, .mosaicSimple .mosaicTile { aspect-ratio: 1; height: auto; }
+  .mosaicBig { grid-column: auto; grid-row: auto; }
+  .mosaicImg { object-position: center 35%; }
+  .mosaicMore { font-size: var(--m-soft); padding: 8px; }
+
+  /* ── 5) 특별 혜택: 큰 일러스트 숨기고 카드 하나로 컴팩트하게 ── */
+  .benefitIlluWrap { display: none; }
+  .benefitGrid { grid-template-columns: 1fr; gap: 0; }
+  .benefitCard { margin-top: 0; padding: var(--m-card-pad); }
+  .benefitTitle { font-size: 20px; margin-bottom: 8px; }
+  .benefitBody { font-size: var(--m-list); line-height: 1.55; }
+
+  /* ── 6) 단지 개요: 사진 16/9 배너(약 200px), 표는 항목 28%·내용 72% 2열 컴팩트 행 ── */
+  .complexGrid { gap: 10px; }
+  .complexPhotoWrap { height: auto; aspect-ratio: 16 / 9; }
+  .complexPhotoImg { object-position: center 35%; }
+  .overviewRow { grid-template-columns: 28% 72%; }
+  .overviewLabel, .overviewValue { padding: 10px 12px; font-size: 15px; }
+
+  /* ── 7) 기본 제공 품목: 2열 유지, 카드만 컴팩트 ── */
+  .itemsGrid { gap: 8px; }
+  .itemCard { padding: 12px; gap: 6px; border-radius: var(--m-radius); }
+  .itemCardIconWrap { width: 36px; height: 36px; padding: 7px; }
+  .itemCardText { font-size: var(--m-soft); line-height: 1.25; }
+
+  /* ── 8) 입지·주거 환경 카드: 이미지 2/1(와이드, 약 170~180px), 글자 축소 ── */
+  .photoCardGrid { gap: var(--m-gap); }
+  .photoCard { border-radius: var(--m-radius); }
+  .photoCardImageWrap { aspect-ratio: 2 / 1; }
+  .photoCardImg { object-position: center 35%; }
+  /* 2:1(와이드)은 1200x800 viewBox보다 훨씬 납작해 xMidYMid slice가 장면 상단(해/건물 꼭대기 등)을
+     과도하게 잘라낸다 — 잘리는 양(1/6, 위 글 참고 계산)만큼 아래로 밀어 상단 정렬(YMin 상당)로 보정. */
+  .photoCardIllu svg { transform: translateY(16.7%); }
+  .photoCardBody { padding: 16px; }
+  .photoCardTitle { font-size: 20px; }
+  .photoCardItem { font-size: var(--m-soft); line-height: 1.4; }
+  .photoCardItemStrong { font-size: 15px; }
+
+  /* ── 9) 이런 분께 추천합니다: 세로 카드 → 가로형 컴팩트(아이콘 왼쪽, 제목+설명 오른쪽) ──
+     DOM은 아이콘/제목/설명이 형제 요소라 grid로 아이콘을 두 행에 걸치고 제목/설명을 각 행에 배치. */
+  .targetGrid { gap: 10px; }
+  .targetCard {
+    display: grid; grid-template-columns: 48px 1fr; column-gap: 14px; row-gap: 2px;
+    align-items: center; text-align: left; min-height: 0; padding: 12px var(--m-card-pad);
+    border-radius: var(--m-radius);
+  }
+  .targetCardIcon { grid-column: 1; grid-row: 1 / 3; width: 48px; height: 48px; align-self: center; }
+  .targetCardTitle { grid-column: 2; grid-row: 1; font-size: 17px; text-align: left; }
+  .targetCardDesc { grid-column: 2; grid-row: 2; font-size: var(--m-soft); text-align: left; line-height: 1.35; }
+
+  /* ── 10) FAQ: 질문/답 글자·패딩 통일, 말풍선은 기존 40px(sectionHeadIcon)로 이미 충족 ── */
+  .faqItem { margin-bottom: 8px; }
+  .faqQ { padding: 14px var(--m-card-pad); font-size: 16px; }
+  .faqBadge { width: 26px; height: 26px; font-size: 14px; }
+  .faqA { font-size: 15px; padding: 0 var(--m-card-pad) 16px 52px; }
+
+  /* ── 11) 문의 섹션: 간격 압축, 입력칸 48px(글자 16px는 inSt에 이미 고정 — iOS 확대 방지 유지) ──
+     입력칸은 컴포넌트 inline style(height:52px)로 고정돼 있어, CSS Module 영역 안에서
+     :global(input.of-input)에 !important로만 재정의한다(textarea는 of-input 공유하므로 input만 지정). */
+  .inquiryGrid { gap: 24px; }
+  .inquiryHeading { font-size: 22px; margin-bottom: 12px; }
+  .inquiryLead { font-size: var(--m-body); margin-bottom: 18px; }
+  .inquiryCard { padding: var(--m-card-pad); border-radius: var(--m-radius); }
+  .inquiryCardTitle { font-size: 17px; margin-bottom: 14px; }
+  .contactRow { gap: 10px; }
+  .contactIconWrap, .contactIconWrapSoft { width: 40px; height: 40px; }
+  .root :global(input.of-input) { height: 48px !important; }
+
+  /* ── 추가 소개(카드 밖 본문) ── */
+  .introText { font-size: var(--m-body); line-height: 1.6; }
 }
