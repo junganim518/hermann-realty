@@ -595,7 +595,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
               )}
             </div>
             <p className={styles.sectionNote}>
-              ※ 상기 지역은 소비자의 이해를 돕기 위한 것으로 실제와 차이가 있을 수 있습니다.
+              ※ 상기 이미지는 소비자의 이해를 돕기 위한 것으로 실제와 차이가 있을 수 있습니다.
             </p>
           </div>
         </section>
