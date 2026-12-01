@@ -64,17 +64,18 @@
 .sectionHeadIcon { display: block; width: 40px; height: 40px; margin: 0 auto 10px; }
 .sectionHeadIcon svg { width: 100%; height: 100%; display: block; }
 .eyebrow {
-  display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 2.5px;
+  /* 상가 라벨(11px)은 PC 하한(영문 라벨 12px)보다 작아 하한값을 씀 */
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 2.5px;
   color: var(--of-card-gold); text-transform: uppercase; margin: 0 0 10px;
 }
 .sectionTitle {
   font-size: 26px; font-weight: 800; color: var(--of-text); margin: 0; letter-spacing: -0.3px;
 }
 @media (min-width: 768px) {
-  .sectionTitle { font-size: 34px; }
+  .sectionTitle { font-size: 24px; } /* 상가 섹션 제목(h2) 값 그대로 */
 }
 .titleBar { display: block; width: 52px; height: 3px; background: var(--of-gold); border-radius: 2px; margin: 16px auto 0; }
-.sectionSub { font-size: 15px; color: var(--of-text-soft); text-align: center; margin: 14px 0 0; }
+.sectionSub { font-size: 14px; color: var(--of-text-soft); text-align: center; margin: 14px 0 0; } /* 상가 섹션 부제 값 그대로 */
 
 /* ── 히어로 (레이아웃은 상가와 동일 — 남색 배경 + 배지/칩/버튼도 상가 값 그대로) ── */
 .heroSection { background: #0a0a1e; color: #fff; }
@@ -89,14 +90,14 @@
   border-radius: 20px; margin-bottom: 22px; width: fit-content;
 }
 .heroTitle {
-  font-size: clamp(22px, 7.2vw, 30px); font-weight: 900;
+  font-size: clamp(22px, 7.2vw, 28px); font-weight: 900;
   line-height: 1.3; margin: 0 0 16px; letter-spacing: -0.3px;
   word-break: keep-all; overflow-wrap: break-word;
 }
-@media (min-width: 768px) { .heroTitle { font-size: 44px; } }
+@media (min-width: 768px) { .heroTitle { font-size: 46px; } } /* 상가 히어로 제목 값 그대로 */
 .heroHighlight { color: var(--of-gold); }
 .heroSummary { font-size: 16px; color: #aaa; line-height: 1.8; margin: 0; }
-@media (min-width: 768px) { .heroSummary { font-size: 18px; } }
+@media (min-width: 768px) { .heroSummary { font-size: 16px; } } /* 상가 히어로 부제 값 그대로 */
 .heroSpecRow { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 30px; }
 .heroChip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #ddd; font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 20px; }
 .ctaGroup { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -160,9 +161,9 @@
 @media (min-width: 768px) { .benefitCard { padding: 40px 44px; } }
 .benefitCard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--of-gold); }
 .benefitTitle { font-size: 22px; font-weight: 800; color: var(--of-card-text); margin: 0 0 14px; }
-@media (min-width: 768px) { .benefitTitle { font-size: 26px; } }
+@media (min-width: 768px) { .benefitTitle { font-size: 18px; } } /* 상가엔 없는 요소 — 존 카드 제목(15px, PC 하한16)보다 한 단계 크게 */
 .benefitBody { font-size: 17px; color: var(--of-card-text); line-height: 1.85; margin: 0; white-space: pre-line; }
-@media (min-width: 768px) { .benefitBody { font-size: 18px; } }
+@media (min-width: 768px) { .benefitBody { font-size: 14px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
 /* ── 단지 개요: 사진 | 표 2열 ──
    표를 사진 위에 얹지 않고 오른쪽 열에 별도로 둔다 — 사진은 표 열의 높이(align-items:stretch)에
@@ -183,7 +184,7 @@
 .overviewLabel { background: var(--of-card-bg-neutral); font-weight: 700; color: var(--of-card-text); padding: 16px 20px; font-size: 16px; display: flex; align-items: center; }
 .overviewValue { background: var(--of-card-bg); padding: 16px 20px; font-size: 16px; color: var(--of-card-text); line-height: 1.75; display: flex; align-items: center; }
 @media (min-width: 768px) {
-  .overviewLabel, .overviewValue { font-size: 17px; padding: 18px 24px; }
+  .overviewLabel, .overviewValue { font-size: 14px; padding: 18px 24px; } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 }
 /* ── 기본 제공 품목: 아이콘 카드 그리드 ── */
 .itemsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -203,7 +204,7 @@
 }
 .itemCardIconWrap svg { width: 100%; height: 100%; }
 .itemCardText { font-size: 15px; color: var(--of-card-text); font-weight: 500; line-height: 1.4; }
-@media (min-width: 768px) { .itemCardText { font-size: 16px; } }
+@media (min-width: 768px) { .itemCardText { font-size: 14px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
 .checkItemStrong { font-weight: 700; }
 
@@ -213,8 +214,9 @@
 .statItem { flex: 1; text-align: center; padding: 0 8px; position: relative; }
 .statItem + .statItem::before { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: 1px; background: var(--of-border); }
 .statValue { font-weight: 800; font-size: 24px; color: var(--of-text); white-space: nowrap; }
-@media (min-width: 768px) { .statValue { font-size: 28px; } }
+@media (min-width: 768px) { .statValue { font-size: 20px; } } /* 상가엔 없는 요소 — 값은 상가 핵심 카드 값 크기(20px)에 대응 */
 .statLabel { font-size: 15px; color: var(--of-text-soft); margin-top: 6px; }
+@media (min-width: 768px) { .statLabel { font-size: 13px; } } /* 상가 카드 설명(13px) — 각주/캡션 하한(13px) 그대로 충족 */
 @media (max-width: 639px) {
   .statsGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
   .statItem + .statItem::before { display: none; }
@@ -237,7 +239,8 @@
 .mosaicCaption {
   position: absolute; bottom: 0; left: 0; right: 0; z-index: 1;
   background: linear-gradient(transparent, rgba(0,0,0,0.72)); color: #fff;
-  font-size: 12px; padding: 24px 10px 8px; line-height: 1.4; pointer-events: none; text-align: left;
+  font-size: 13px; padding: 24px 10px 8px; line-height: 1.4; pointer-events: none; text-align: left;
+  /* 상가 갤러리 캡션(12px)은 PC 하한(각주/캡션 13px)보다 작아 하한값을 씀 */
 }
 .mosaicMore {
   position: absolute; inset: 0; background: rgba(0,0,0,0.6); color: #fff;
@@ -252,8 +255,9 @@
 }
 .floorplanImgWrap { position: relative; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--of-card-border); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .floorplanImg { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.floorplanMeta { margin-top: 12px; font-size: 15px; color: var(--of-card-text-soft); line-height: 1.6; }
+.floorplanMeta { margin-top: 12px; font-size: 14px; color: var(--of-card-text-soft); line-height: 1.6; } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 .floorplanNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 20px 0 0; }
+@media (min-width: 768px) { .floorplanNote { font-size: 13px; } } /* 상가 각주 값 — 모바일은 14px 하한 유지, PC만 상가 값 적용 */
 
 /* ── 입지·주거 환경 photo-card: "이미지 영역 + 글 영역" 2단 ──
    데스크톱(≥900px) 2열 그리드로 명시 고정(auto-fit이 아님 — 카드 최대폭 제한 없음, 컨테이너 1120px
@@ -301,7 +305,7 @@
   font-weight: 800; font-size: 22px; color: #fff; margin: 0;
   text-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
-@media (min-width: 768px) { .photoCardTitle { font-size: 24px; } }
+@media (min-width: 768px) { .photoCardTitle { font-size: 18px; } } /* 상가엔 없는 요소 — 사진 위 오버레이 제목이라 존 카드 제목(15px)보다 한 단계 크게 */
 
 .photoCardBody {
   flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px;
@@ -310,9 +314,9 @@
 @media (max-width: 767px) { .photoCardBody { padding: 18px; } }
 .photoCardList { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .photoCardItem { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--of-card-text); line-height: 1.6; }
-@media (min-width: 768px) { .photoCardItem { font-size: 16px; } }
+@media (min-width: 768px) { .photoCardItem { font-size: 15px; } } /* 상가엔 없는 요소 — 존 카드 설명(13px)보다 한 단계 크게, 존 카드 제목(15px)을 넘지 않게 */
 .photoCardItemStrong { font-weight: 700; font-size: 16px; color: var(--of-card-text); }
-@media (min-width: 768px) { .photoCardItemStrong { font-size: 17px; } }
+@media (min-width: 768px) { .photoCardItemStrong { font-size: 16px; } } /* PC 하한(카드 제목/값 16px) 적용 */
 .photoCardIcon {
   flex-shrink: 0; width: 18px; height: 18px; border-radius: 6px; background: var(--of-card-bg-alt);
   display: flex; align-items: center; justify-content: center; padding: 3px; box-sizing: border-box; margin-top: 1px;
@@ -342,10 +346,11 @@
 }
 .targetCardIcon { width: 72px; height: 72px; }
 .targetCardIcon svg { width: 100%; height: 100%; display: block; }
-.targetCardTitle { font-weight: 800; font-size: 24px; color: var(--of-card-text); margin: 0; }
-.targetCardDesc { font-size: 18px; color: var(--of-card-text-soft); line-height: 1.6; margin: 0; }
+.targetCardTitle { font-weight: 800; font-size: 17px; color: var(--of-card-text); margin: 0; } /* 상가엔 없는 요소 — 존 카드 제목(15px)에 대응, PC 하한(카드 제목 16px) 적용 */
+.targetCardDesc { font-size: 14px; color: var(--of-card-text-soft); line-height: 1.6; margin: 0; } /* 상가 존 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
 .sectionNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 28px 0 0; }
+@media (min-width: 768px) { .sectionNote { font-size: 13px; } } /* 상가 각주 값 — 모바일은 14px 하한 유지, PC만 상가 값 적용 */
 
 /* ── 사진 라이트박스 (모자이크/photo-card/평면도/단지 개요 배너 공용) — 사진 뷰어는 어두운 톤 유지 ── */
 .lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; }
@@ -381,7 +386,7 @@
   display: flex; align-items: center; gap: 14px; padding: 18px 20px; cursor: pointer;
   font-size: 16px; font-weight: 700; color: var(--of-card-text); list-style: none;
 }
-@media (min-width: 768px) { .faqQ { font-size: 17px; padding: 20px 24px; } }
+@media (min-width: 768px) { .faqQ { font-size: 16px; padding: 20px 24px; } } /* 상가엔 없는 요소 — 존 카드 제목류, PC 하한(카드 제목 16px) 적용 */
 .faqQ::-webkit-details-marker { display: none; }
 .faqBadge {
   flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--of-card-gold); color: var(--of-card-bg);
@@ -391,11 +396,11 @@
 .faqToggle { flex-shrink: 0; font-size: 22px; font-weight: 300; color: var(--of-card-gold); transition: transform 0.2s ease; }
 .faqItem[open] .faqToggle { transform: rotate(45deg); }
 .faqA { padding: 0 20px 20px 64px; font-size: 16px; color: var(--of-card-text-soft); line-height: 1.85; white-space: pre-line; }
-@media (min-width: 768px) { .faqA { font-size: 17px; padding: 0 24px 22px 68px; } }
+@media (min-width: 768px) { .faqA { font-size: 14px; padding: 0 24px 22px 68px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
 /* ── 추가 소개 ── */
 .introText { font-size: 17px; color: var(--of-text); line-height: 1.9; margin: 0; white-space: pre-line; }
-@media (min-width: 768px) { .introText { font-size: 18px; } }
+@media (min-width: 768px) { .introText { font-size: 14px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
 /* ── 문의 섹션 — 상가 톤(밝은 배경, 흰 폼 카드, 주황 제출 버튼) ── */
 .inquiryGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
@@ -404,18 +409,21 @@
 @media (min-width: 768px) { .inquiryHeading { font-size: 34px; } }
 .inquiryGold { color: var(--of-gold); }
 .inquiryLead { font-size: 17px; color: var(--of-text-soft); line-height: 1.85; margin: 0 0 30px; }
+@media (min-width: 768px) { .inquiryLead { font-size: 14px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 .contactRow { display: flex; align-items: center; gap: 14px; }
 .contactIconWrap { width: 48px; height: 48px; background: var(--of-btn); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .contactIconWrapSoft { width: 48px; height: 48px; background: var(--of-card-bg-neutral); border: 1px solid var(--of-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.contactLabel { font-size: 13px; color: var(--of-text-soft); margin-bottom: 3px; }
-.contactValue { font-size: 19px; font-weight: 700; color: var(--of-text); }
-.contactValueSoft { font-size: 16px; font-weight: 600; color: var(--of-text); }
+.contactLabel { font-size: 14px; color: var(--of-text-soft); margin-bottom: 3px; }
+@media (min-width: 768px) { .contactLabel { font-size: 13px; } } /* 상가 각주 값 — 모바일은 14px 하한 유지, PC만 상가 값 적용 */
+.contactValue { font-size: 18px; font-weight: 700; color: var(--of-text); } /* 상가 연락처 값 그대로 */
+.contactValueSoft { font-size: 14px; font-weight: 600; color: var(--of-text); } /* 상가 보조 값 그대로 */
 .inquiryCard {
   background: var(--of-card-bg); border-radius: 20px; padding: 28px 24px; border: 1px solid var(--of-card-border);
   box-shadow: var(--of-card-shadow);
 }
 @media (min-width: 768px) { .inquiryCard { padding: 36px; } }
 .inquiryCardTitle { font-size: 20px; font-weight: 800; color: var(--of-card-text); margin: 0 0 22px; }
+@media (min-width: 768px) { .inquiryCardTitle { font-size: 17px; } } /* 상가 문의 폼 카드 제목("임대 문의 접수") 값 그대로 */
 
 /* ── 하단 CTA 띠 — 상가 페이지 하단 CTA와 동일한 남색 구조 ── */
 .ctaBand { background: #0a0a1e; color: #fff; padding: clamp(48px, 7vw, 80px) 20px; text-align: center; }
@@ -484,7 +492,7 @@
 @media (max-width: 768px) {
   .root {
     --m-pad: 28px;          /* 섹션 위아래 패딩 (CTA 띠 추가분 상쇄로 축소) */
-    --m-title: 24px;        /* 섹션 제목(h2) */
+    --m-title: 20px;        /* 섹션 제목(h2) — 상가 모바일 섹션 제목(18px)+2px 상한 적용 */
     --m-title-gap: 16px;    /* 제목과 내용 사이 (CTA 띠 추가분 상쇄로 축소) */
     --m-eyebrow: 12px;      /* 영문 라벨 */
     --m-card-pad: 16px;     /* 카드 안 패딩 */
@@ -512,7 +520,7 @@
 
   /* ── 2) 숫자 띠: 2×2 유지, 패딩/글자만 축소 ── */
   .statsBand { padding: 10px 0; }
-  .statValue { font-size: 20px; }
+  .statValue { font-size: 18px; } /* 상가 모바일 핵심 카드 값(16px)+2px 상한 적용 */
   .statLabel { font-size: 13px; margin-top: 4px; } /* 설명 — 14px 예외 허용 항목 */
 
   /* ── 3) 핵심 정보 카드: 2열 → 1열 가로형 컴팩트 행(아이콘 왼쪽, 라벨/값 오른쪽) ── */
@@ -533,7 +541,7 @@
   .benefitIlluWrap { display: none; }
   .benefitGrid { grid-template-columns: 1fr; gap: 0; }
   .benefitCard { margin-top: 0; padding: var(--m-card-pad); }
-  .benefitTitle { font-size: 20px; margin-bottom: 8px; }
+  .benefitTitle { font-size: 17px; margin-bottom: 8px; } /* 상가 모바일 존 카드 제목(15px)+2px 상한 적용 */
   .benefitBody { font-size: var(--m-list); line-height: 1.55; }
 
   /* ── 6) 단지 개요: 사진 16/9 배너(약 200px), 표는 항목 28%·내용 72% 2열 컴팩트 행 ── */
@@ -547,7 +555,7 @@
   .itemsGrid { gap: 8px; }
   .itemCard { padding: 12px; gap: 6px; border-radius: var(--m-radius); }
   .itemCardIconWrap { width: 36px; height: 36px; padding: 7px; }
-  .itemCardText { font-size: var(--m-soft); line-height: 1.25; }
+  .itemCardText { font-size: var(--m-soft); line-height: 1.55; } /* 모바일 가독성 하한(1.55) 유지 */
 
   /* ── 8) 입지·주거 환경 카드: 이미지 2/1(와이드, 약 170~180px), 글자 축소 ── */
   .photoCardGrid { gap: var(--m-gap); }
@@ -558,8 +566,8 @@
      과도하게 잘라낸다 — 잘리는 양(1/6, 위 글 참고 계산)만큼 아래로 밀어 상단 정렬(YMin 상당)로 보정. */
   .photoCardIllu svg { transform: translateY(16.7%); }
   .photoCardBody { padding: 14px; }
-  .photoCardTitle { font-size: 20px; }
-  .photoCardItem { font-size: var(--m-soft); line-height: 1.4; }
+  .photoCardTitle { font-size: 17px; } /* 상가 모바일 존 카드 제목(15px)+2px 상한 적용 */
+  .photoCardItem { font-size: var(--m-soft); line-height: 1.55; } /* 모바일 가독성 하한(1.55) 유지 */
   .photoCardItemStrong { font-size: 15px; }
 
   /* ── 9) 이런 분께 추천합니다: 세로 카드 → 가로형 컴팩트(아이콘 왼쪽, 제목+설명 오른쪽) ──
@@ -572,7 +580,7 @@
   }
   .targetCardIcon { grid-column: 1; grid-row: 1 / 3; width: 48px; height: 48px; align-self: center; }
   .targetCardTitle { grid-column: 2; grid-row: 1; font-size: 17px; text-align: left; }
-  .targetCardDesc { grid-column: 2; grid-row: 2; font-size: var(--m-soft); text-align: left; line-height: 1.35; }
+  .targetCardDesc { grid-column: 2; grid-row: 2; font-size: var(--m-soft); text-align: left; line-height: 1.55; } /* 모바일 가독성 하한(1.55) 유지 */
 
   /* ── 10) FAQ: 질문/답 글자·패딩 통일, 말풍선은 기존 40px(sectionHeadIcon)로 이미 충족 ── */
   .faqItem { margin-bottom: 6px; }
