@@ -405,6 +405,24 @@
 .introText { font-size: 17px; color: var(--of-text); line-height: 1.9; margin: 0; white-space: pre-line; }
 @media (min-width: 768px) { .introText { font-size: 14px; } } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
 
+/* ── 상가 임대 교차 배너 (FAQ 아래, 문의 섹션 바로 위) — 상가 페이지의 오피스텔 배너와 같은 카드 구조 ── */
+.crossBannerSection { padding: 32px 0; background: var(--of-bg); }
+.crossBanner {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  background: #0a0a1e; border-radius: 8px; padding: 28px 32px;
+  text-decoration: none; color: inherit;
+}
+.crossBanner:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.crossBannerText { min-width: 0; }
+.crossBannerLabel { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--of-gold); text-transform: uppercase; margin: 0 0 6px; }
+.crossBannerTitle { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 6px; }
+.crossBannerDesc { font-size: 14px; color: #bbb; margin: 0; line-height: 1.5; }
+.crossBannerCta {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 24px; background: var(--of-btn-hover); color: #fff; font-size: 16px; font-weight: 700;
+  border-radius: 4px; white-space: nowrap;
+}
+
 /* ── 문의 섹션 — 상가 톤(밝은 배경, 흰 폼 카드, 주황 제출 버튼) ── */
 .inquiryGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
 @media (max-width: 1023px) { .inquiryGrid { grid-template-columns: 1fr; gap: 32px; } }
@@ -605,6 +623,13 @@
 
   /* ── 추가 소개(카드 밖 본문) ── */
   .introText { font-size: var(--m-body); line-height: 1.6; }
+
+  /* ── 13) 상가 임대 교차 배너: 세로 배치, 버튼 전체폭 ── */
+  .crossBannerSection { padding: 24px 0; }
+  .crossBanner { flex-direction: column; align-items: flex-start; padding: 24px 20px; gap: 16px; }
+  .crossBannerTitle { font-size: 18px; }
+  .crossBannerDesc { font-size: 13px; }
+  .crossBannerCta { width: 100%; }
 
   /* ── 12) 하단 CTA 띠: 패딩 압축(clamp 최소값 48px → 모바일 전용 24px로 더 축소, 높이 증가분 상쇄) ──
      버튼 전체폭/세로쌓임은 .ctaGroup/.ctaBtn/.ctaOutline 모바일 공통 규칙(위 히어로 블록)을 그대로 상속. */

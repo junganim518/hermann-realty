@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, Fragment, type ReactNode } from 'react';
+import Link from 'next/link';
 import { Phone, MapPin, Check, Home, Ruler, Tag, CalendarCheck, Settings2, Car, Bath, Receipt, FileCheck } from 'lucide-react';
 import OfficetelInquiryForm from './OfficetelInquiryForm';
 import RevealObserver from './RevealObserver';
@@ -586,6 +587,20 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
           </div>
         </section>
       )}
+
+      {/* ── 상가 임대 교차 배너 ── */}
+      <section className={styles.crossBannerSection}>
+        <div className={styles.wrap}>
+          <Link href="/properties/boramae-precent" className={styles.crossBanner}>
+            <div className={styles.crossBannerText}>
+              <span className={styles.crossBannerLabel}>Retail</span>
+              <p className={styles.crossBannerTitle}>같은 건물 상가 임대도 진행 중</p>
+              <p className={styles.crossBannerDesc}>병원·클리닉·학원·F&amp;B·오피스 입점 문의 — B1~3F 전층 상업시설</p>
+            </div>
+            <span className={styles.crossBannerCta}>프리센트 상가 임대 보기 →</span>
+          </Link>
+        </div>
+      </section>
 
       {/* ── 문의 섹션 ── */}
       <section id="officetel-inquiry" className={styles.sectionAlt}>

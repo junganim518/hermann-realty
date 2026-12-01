@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Phone, MapPin, Building2, Users, Car, TrendingUp } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
@@ -148,11 +149,34 @@ const PAGE_CSS = `
     .pc-zone-grid { grid-template-columns: 1fr; gap: 14px; }
     .pc-wrap { padding: 0 16px; }
   }
+
+  /* ── 오피스텔 특별분양 교차 배너 (카드형) ── */
+  .pc-of-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    background: #0a0a1e; border-radius: 8px; padding: 28px 32px;
+    text-decoration: none; color: inherit;
+  }
+  .pc-of-banner:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .pc-of-banner-text { min-width: 0; }
+  .pc-of-banner-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #c47c30; text-transform: uppercase; margin: 0 0 6px; }
+  .pc-of-banner-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 6px; }
+  .pc-of-banner-desc { font-size: 14px; color: #bbb; margin: 0; line-height: 1.5; }
+  .pc-of-banner-cta {
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 48px; padding: 0 24px; background: #a8642a; color: #fff; font-size: 16px; font-weight: 700;
+    border-radius: 4px; white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    .pc-of-banner { flex-direction: column; align-items: flex-start; padding: 24px 20px; gap: 16px; }
+    .pc-of-banner-title { font-size: 18px; }
+    .pc-of-banner-desc { font-size: 13px; }
+    .pc-of-banner-cta { width: 100%; }
+  }
 `;
 
 export default async function BoramaePresentPage() {
   // 세 조회를 동시에 실행 — 오피스텔 게시 여부 체크를 추가해도 기존 두 조회보다 느려지지 않게 함.
-  const [unitsResult, galleryItems, officetelPublished] = await Promise.all([
+  const [unitsResult, galleryItems, officetelInfo] = await Promise.all([
     // 공개 뷰(precent_units_public)로 조회 — 가격 컬럼(deposit_krw, monthly_rent_krw) 자체가
     // 뷰에 없어서 DB 레벨에서 노출이 차단됨. anon 키로 조회 (서비스롤 불필요).
     supabase
@@ -171,22 +195,32 @@ export default async function BoramaePresentPage() {
       }
       return (galleryData ?? []) as GalleryItem[];
     })(),
-    // 오피스텔 특별분양 페이지 게시 여부 — 조회 실패해도 이 페이지는 영향 없이 링크만 숨김
+    // 오피스텔 특별분양 페이지 게시 여부 + 배너 설명 문구용 데이터 — 조회 실패해도
+    // 이 페이지는 영향 없이 배너만 숨김(published=false로 처리)
     (async () => {
       try {
         const { data, error } = await supabase
           .from('precent_officetel_page_public')
-          .select('title')
+          .select('title, price_text, guarantee_title, move_in_text')
           .limit(1)
           .maybeSingle();
-        return !error && !!data;
+        if (error || !data) return { published: false, desc: '' };
+        // 분양가/보장 혜택/입주 시기 중 실제로 채워진 값만 이어붙임(숫자 하드코딩 금지) —
+        // 전부 비어 있으면 아래 기본 문구로 대체(오피스텔 페이지에 이미 쓰이는 표현만 사용).
+        const parts = [data.price_text, data.guarantee_title, data.move_in_text].filter(Boolean) as string[];
+        return {
+          published: true,
+          desc: parts.length > 0 ? parts.join(' · ') : '4억 초중반대 · 2년 임대료 보장 · 즉시 입주 가능',
+        };
       } catch (err) {
         console.error('[precent_officetel_page_public fetch error]', err);
-        return false;
+        return { published: false, desc: '' };
       }
     })(),
   ]);
   const units = (unitsResult.data ?? []) as PublicUnit[];
+  const officetelPublished = officetelInfo.published;
+  const officetelBannerDesc = officetelInfo.desc;
 
   // 존별 집계 (전체 호실 수 + 공실 수) — 103-104/301-302가 DB에서 103+104, 301+302로
   // 나뉘어도 합쳐진 상태와 똑같이 1개 호실로 집계되도록 displayUnits 기준으로 계산
@@ -268,12 +302,16 @@ export default async function BoramaePresentPage() {
 
       {/* ── 오피스텔 특별분양 연결 배너 (게시 상태일 때만) ── */}
       {officetelPublished && (
-        <section style={{ padding: '18px 0', background: '#fff8f2', borderBottom: '1px solid #f0dcc8' }}>
-          <div className="pc-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', textAlign: 'center' }}>
-            <span style={{ fontSize: '14px', color: '#555' }}>같은 건물에 오피스텔 특별분양도 진행 중입니다</span>
-            <a href="/properties/boramae-precent-officetel" style={{ fontSize: '14px', fontWeight: 700, color: '#c47c30', textDecoration: 'none' }}>
-              같은 건물 오피스텔 특별분양 보기 →
-            </a>
+        <section style={{ padding: '32px 0' }}>
+          <div className="pc-wrap">
+            <Link href="/properties/boramae-precent-officetel" className="pc-of-banner">
+              <div className="pc-of-banner-text">
+                <span className="pc-of-banner-label">Special</span>
+                <p className="pc-of-banner-title">같은 건물 오피스텔 특별분양 진행 중</p>
+                <p className="pc-of-banner-desc">{officetelBannerDesc}</p>
+              </div>
+              <span className="pc-of-banner-cta">오피스텔 특별분양 보기 →</span>
+            </Link>
           </div>
         </section>
       )}
