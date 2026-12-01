@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { notFound } from 'next/navigation';
-import OfficetelLanding, { parseFaq, type OfficetelPageData, type OfficetelPhoto } from './OfficetelLanding';
+import OfficetelLanding, { type OfficetelPageData, type OfficetelPhoto } from './OfficetelLanding';
+import { parseFaq } from './officetelParsers';
 
 // 매물 상세페이지(app/item/view/[id])와 같은 이유 — 게시 스위치를 끄면 즉시 내려가야 하고,
 // CSR로만 그려서 서버 HTML이 비어 Soft 404로 판정되는 문제를 피하기 위해 서버에서 먼저 데이터를 읽는다.
