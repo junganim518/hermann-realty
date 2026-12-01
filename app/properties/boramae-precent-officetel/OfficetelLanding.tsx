@@ -11,6 +11,7 @@ import PhotoLightbox, { type LightboxState } from './PhotoLightbox';
 import { photoTagLabel, parsePhotoCaption } from '@/lib/precentOfficetelTags';
 import {
   splitLines, parseOverviewRows, parseFaq, parseStats, parseTargetItems, classifyLocationLine,
+  parseFloorplanCaption,
   type OverviewRow,
 } from './officetelParsers';
 import {
@@ -262,6 +263,10 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
     [exteriorPhoto, viewPhoto, transportPhoto, infraPhoto, schoolPhoto].filter((p): p is OfficetelPhoto => !!p).map(p => p.id)
   );
   const floorplanPhotos = photos.filter(p => p.tag === 'floorplan');
+  // 분양 중 타입 먼저, 분양 완료 타입은 뒤 — 같은 그룹 안에서는 원래(업로드) 순서 그대로 둔다.
+  const floorplanActive = floorplanPhotos.filter(p => !parseFloorplanCaption(p.caption).isSoldOut);
+  const floorplanSoldOut = floorplanPhotos.filter(p => parseFloorplanCaption(p.caption).isSoldOut);
+  const floorplanOrdered = [...floorplanActive, ...floorplanSoldOut];
   const mosaicPhotos = photos.filter(p => p.tag !== 'floorplan' && !usedPhotoIds.has(p.id));
 
   const title = data.title ?? '프리센트 오피스텔 특별분양';
@@ -349,6 +354,69 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
         </section>
       )}
 
+      {/* ── 평면도: 분양 중 타입(넓은 열) + 분양 완료 타입(좁은 열, 흑백+도장) ── */}
+      {floorplanPhotos.length > 0 && (
+        <section className={styles.sectionLight}>
+          <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
+            <SectionHead eyebrow="Floor Plan" title="평면도" />
+            <div className={styles.floorplanGrid} data-has-sold-out={floorplanSoldOut.length > 0 ? 'true' : 'false'} data-reveal>
+              <div className={styles.floorplanColActive}>
+                {floorplanActive.map(p => {
+                  const { text: cleanCaption, isImageCut } = parseFloorplanCaption(p.caption);
+                  const label = cleanCaption || '평면도';
+                  return (
+                    <div key={p.id} className={styles.floorplanCard}>
+                      <button
+                        type="button"
+                        className={styles.floorplanImgWrap}
+                        onClick={() => openLightbox(floorplanOrdered, floorplanOrdered.indexOf(p))}
+                        aria-label={`${label} 평면도 확대`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.url} alt={label} loading="lazy" className={styles.floorplanImg} />
+                        {isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
+                      </button>
+                      <div className={styles.floorplanCardFooter}>
+                        <span className={styles.floorplanMeta}>{label}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {floorplanSoldOut.length > 0 && (
+                <div className={styles.floorplanColSoldOut}>
+                  {floorplanSoldOut.map(p => {
+                    const { text: cleanCaption, isImageCut } = parseFloorplanCaption(p.caption);
+                    const label = cleanCaption || '평면도';
+                    return (
+                      <div key={p.id} className={styles.floorplanCard} data-sold-out>
+                        <span className={styles.srOnly}>분양 완료</span>
+                        <button
+                          type="button"
+                          className={styles.floorplanImgWrap}
+                          onClick={() => openLightbox(floorplanOrdered, floorplanOrdered.indexOf(p))}
+                          aria-label={`${label} 평면도 확대`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.url} alt={label} loading="lazy" className={`${styles.floorplanImg} ${styles.floorplanImgSoldOut}`} />
+                          <span className={styles.floorplanStamp} aria-hidden="true">분양 완료</span>
+                          {isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
+                        </button>
+                        <div className={styles.floorplanCardFooter}>
+                          <span className={styles.floorplanMeta}>{label}</span>
+                          <span className={styles.floorplanSoldOutBadge}>분양 완료</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            <p className={styles.floorplanNote}>※ 평면도는 소비자의 이해를 돕기 위한 것으로 실제와 차이가 있을 수 있습니다.</p>
+          </div>
+        </section>
+      )}
+
       {/* ── 사진 모자이크 갤러리 ── */}
       {mosaicPhotos.length > 0 && (
         <section className={styles.sectionAlt}>
@@ -403,45 +471,6 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
                 </p>
               </div>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── 평면도 ── */}
-      {floorplanPhotos.length > 0 && (
-        <section className={styles.sectionLight}>
-          <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
-            <SectionHead eyebrow="Floor Plan" title="평면도" />
-            <div className={styles.floorplanRow} data-reveal>
-              {floorplanPhotos.map((p, i) => {
-                const { text: cleanCaption, isImageCut } = parsePhotoCaption(p.caption);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={styles.floorplanCard}
-                    onClick={() => openLightbox(floorplanPhotos, i)}
-                  >
-                    <div className={styles.floorplanImgWrap}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={p.url}
-                        alt={cleanCaption || `프리센트 오피스텔 ${photoTagLabel('floorplan')}`}
-                        loading="lazy"
-                        className={styles.floorplanImg}
-                      />
-                      {isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
-                    </div>
-                    {(data.area_text || cleanCaption) && (
-                      <div className={styles.floorplanMeta}>
-                        {[data.area_text, cleanCaption].filter(Boolean).join(' · ')}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className={styles.floorplanNote}>평면도는 이해를 돕기 위한 것으로 실제와 일부 다를 수 있습니다.</p>
           </div>
         </section>
       )}

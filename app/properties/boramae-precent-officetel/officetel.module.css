@@ -250,15 +250,35 @@
   display: flex; align-items: center; justify-content: center; text-align: center;
   font-size: 17px; font-weight: 700; padding: 12px;
 }
-/* ── 평면도 ── */
-.floorplanRow { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.floorplanCard {
-  display: block; flex: 1 1 320px; max-width: 480px; text-align: left; border: 1px solid var(--of-card-border); cursor: pointer;
-  background: var(--of-card-bg); border-radius: 16px; padding: 16px; box-shadow: var(--of-card-shadow);
+/* ── 평면도: 분양 중(1.6fr) + 분양 완료(1fr) 2열 — 분양 완료가 없으면 1열로 넓게 ── */
+.floorplanGrid { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 768px) {
+  .floorplanGrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+  .floorplanGrid[data-has-sold-out="false"] { grid-template-columns: 1fr; }
 }
-.floorplanImgWrap { position: relative; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--of-card-border); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.floorplanColActive, .floorplanColSoldOut { display: flex; flex-direction: column; gap: 16px; }
+.floorplanCard {
+  background: var(--of-card-bg); border: 1px solid var(--of-card-border); border-radius: 16px;
+  padding: 16px; box-shadow: var(--of-card-shadow);
+}
+.floorplanImgWrap {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 100%;
+  aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--of-card-border); border-radius: 10px;
+  overflow: hidden; padding: 0; margin: 0; cursor: pointer; box-sizing: border-box;
+}
 .floorplanImg { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.floorplanMeta { margin-top: 12px; font-size: 14px; color: var(--of-card-text-soft); line-height: 1.6; } /* 상가 카드 설명(13px)은 PC 하한(본문 14px)보다 작아 하한값을 씀 */
+.floorplanImgSoldOut { filter: grayscale(1) opacity(0.7); }
+.floorplanStamp {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg);
+  border: 3px solid #b3261e; color: #b3261e; background: rgba(255,255,255,0.85); border-radius: 4px;
+  font-size: 28px; font-weight: 800; padding: 6px 18px; letter-spacing: 1px; white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 767px) { .floorplanStamp { font-size: 20px; padding: 4px 14px; } }
+.floorplanCardFooter { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.floorplanMeta { font-size: 16px; font-weight: 600; color: var(--of-card-text); line-height: 1.4; }
+.floorplanSoldOutBadge { flex-shrink: 0; font-size: 12px; color: var(--of-card-text-soft); background: var(--of-card-bg-neutral); padding: 3px 10px; border-radius: 10px; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .floorplanNote { text-align: center; font-size: 14px; color: var(--of-text-soft); margin: 20px 0 0; }
 @media (min-width: 768px) { .floorplanNote { font-size: 13px; } } /* 상가 각주 값 — 모바일은 14px 하한 유지, PC만 상가 값 적용 */
 
@@ -366,6 +386,7 @@
 .lightboxBody { max-width: 92vw; text-align: center; }
 .lightboxImgWrap { position: relative; display: inline-block; max-width: 92vw; max-height: 78vh; }
 .lightboxImg { max-width: 92vw; max-height: 78vh; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px; }
+.lightboxImgSoldOut { filter: grayscale(1) opacity(0.7); }
 .lightboxCaption { color: rgba(255,255,255,0.78); font-size: 14px; margin: 12px 0 0; line-height: 1.6; }
 .lightboxArrow {
   position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
@@ -623,6 +644,10 @@
 
   /* ── 추가 소개(카드 밖 본문) ── */
   .introText { font-size: var(--m-body); line-height: 1.6; }
+
+  /* ── 13-1) 평면도: 세로 배치는 기본값이 이미 처리(flex-direction:column) — 분양 완료 카드만
+     이미지 높이를 220px로 제한해 분양 중 타입이 상대적으로 더 크게 보이게 함 ── */
+  .floorplanCard[data-sold-out] .floorplanImgWrap { aspect-ratio: auto; height: 220px; }
 
   /* ── 13) 상가 임대 교차 배너: 세로 배치, 버튼 전체폭 ── */
   .crossBannerSection { padding: 24px 0; }

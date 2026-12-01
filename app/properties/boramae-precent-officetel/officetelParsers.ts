@@ -4,6 +4,8 @@
 // 운영 빌드에서 "x is not a function" 오류가 나기 때문에(클라이언트 레퍼런스로 처리됨),
 // 서버/클라이언트 양쪽이 이 파일에서 import해서 쓴다.
 
+import { parsePhotoCaption } from '@/lib/precentOfficetelTags';
+
 // 여러 줄 텍스트(한 줄에 항목 하나씩) → 체크 아이콘 목록용 배열. 빈 줄/공백 줄은 제거.
 export function splitLines(text?: string | null): string[] {
   if (!text) return [];
@@ -76,4 +78,17 @@ export function classifyLocationLine(line: string): LocationGroup {
   if (TRANSPORT_KEYS.some(k => line.includes(k))) return 'transport';
   if (SCHOOL_KEYS.some(k => line.includes(k))) return 'school';
   return 'infra';
+}
+
+export type FloorplanCaption = { text: string | null; isImageCut: boolean; isSoldOut: boolean };
+
+// 평면도 사진 전용 캡션 파서 — "(분양완료)"가 들어 있으면 분양 완료 타입으로 처리하고 화면
+// 설명에서는 그 문구를 지운다("이미지컷"과 같은 처리 방식). 방문자 화면(OfficetelLanding)과
+// 라이트박스(PhotoLightbox)가 이 함수 하나만 써서 판정 기준이 항상 일치하게 한다.
+export function parseFloorplanCaption(caption?: string | null): FloorplanCaption {
+  if (!caption) return { text: null, isImageCut: false, isSoldOut: false };
+  const isSoldOut = /\(?\s*분양완료\s*\)?/.test(caption);
+  const stripped = caption.replace(/\(?\s*분양완료\s*\)?/g, '').trim();
+  const { text, isImageCut } = parsePhotoCaption(stripped || null);
+  return { text, isImageCut, isSoldOut };
 }

@@ -132,6 +132,11 @@ function SortablePhotoCard({
           maxLength={40}
           style={{ width: '100%', height: '30px', fontSize: '12px', border: '1px solid #ddd', borderRadius: '5px', padding: '0 8px', boxSizing: 'border-box' }}
         />
+        {photo.tag === 'floorplan' && (
+          <p style={{ fontSize: '12px', color: '#999', margin: 0, lineHeight: 1.5 }}>
+            평면도: 타입명 입력 (예: O타입 · 전용 29.09㎡). 분양이 끝난 타입은 끝에 (분양완료)를 붙이면 흑백+분양 완료 표시
+          </p>
+        )}
       </div>
     </div>
   );

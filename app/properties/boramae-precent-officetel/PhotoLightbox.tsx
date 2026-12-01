@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { photoTagLabel, parsePhotoCaption } from '@/lib/precentOfficetelTags';
+import { parseFloorplanCaption } from './officetelParsers';
 import styles from './officetel.module.css';
 import type { OfficetelPhoto } from './OfficetelLanding';
 
@@ -49,8 +50,12 @@ export default function PhotoLightbox({
   const photo = state.photos[state.index];
   if (!photo) return null;
   const hasMultiple = state.photos.length > 1;
-  const { text: cleanCaption, isImageCut } = parsePhotoCaption(photo.caption);
+  const isFloorplan = photo.tag === 'floorplan';
+  const { text: cleanCaption, isImageCut, isSoldOut } = isFloorplan
+    ? parseFloorplanCaption(photo.caption)
+    : { ...parsePhotoCaption(photo.caption), isSoldOut: false };
   const alt = cleanCaption || `프리센트 오피스텔 ${photoTagLabel(photo.tag)}`;
+  const captionLine = [cleanCaption, isSoldOut ? '분양 완료' : null].filter(Boolean).join(' · ');
 
   const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0]?.clientX ?? null; };
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -75,10 +80,15 @@ export default function PhotoLightbox({
       >
         <div className={styles.lightboxImgWrap}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.url} alt={alt} className={styles.lightboxImg} />
+          <img
+            src={photo.url}
+            alt={alt}
+            className={`${styles.lightboxImg} ${isSoldOut ? styles.lightboxImgSoldOut : ''}`}
+          />
           {isImageCut && <span className={styles.imageCutBadge}>이미지컷</span>}
+          {isSoldOut && <span className={styles.floorplanStamp} aria-hidden="true">분양 완료</span>}
         </div>
-        {cleanCaption && <p className={styles.lightboxCaption}>{cleanCaption}</p>}
+        {captionLine && <p className={styles.lightboxCaption}>{captionLine}</p>}
       </div>
       {hasMultiple && state.index > 0 && (
         <button
