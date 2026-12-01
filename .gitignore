@@ -9,3 +9,7 @@ scripts/watermark-rollback.sql
 
 # 프리센트 브로슈어 원본 — 용량 큰 PDF, git에 올리지 않음
 floor-plans/_source/
+
+# 프리센트 오피스텔 DB 마이그레이션 SQL — 사용자가 Supabase SQL Editor에서 직접 실행하는
+# 일회성 파일이라 git에 올리지 않음(루트에 untracked로 둠)
+precent_officetel_*.sql

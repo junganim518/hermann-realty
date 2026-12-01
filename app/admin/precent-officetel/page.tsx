@@ -32,6 +32,7 @@ type PageRow = {
   items_text?: string | null;
   faq_text?: string | null;
   stats_text?: string | null;
+  floorplan_area_text?: string | null;
   updated_at: string;
 };
 
@@ -406,6 +407,10 @@ export default function PrecentOfficetelAdminPage() {
 
             <Section title="추가 소개">
               <AutoField value={page.intro_text ?? ''} commit={commitField('intro_text')} placeholder="미입력" autoGrow />
+            </Section>
+
+            <Section title="평면도 면적 정보" help="한 줄에 하나씩 '항목 | 값' 형식. 분양 중인 첫 번째 평면도 카드 아래에 표로 표시됩니다. 비워두면 표시 안 함.">
+              <AutoField value={page.floorplan_area_text ?? ''} commit={commitField('floorplan_area_text')} placeholder="미입력" autoGrow />
             </Section>
 
             <Section title="사진 관리">

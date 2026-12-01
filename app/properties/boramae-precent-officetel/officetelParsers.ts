@@ -80,6 +80,23 @@ export function classifyLocationLine(line: string): LocationGroup {
   return 'infra';
 }
 
+export type AreaRow = { label: string; value: string };
+
+// 평면도 카드의 면적 구성 표 — "항목 | 값" 한 줄씩. 구분자('|')가 없거나 라벨/값 중 하나가
+// 비는 줄은 무시한다(parseOverviewRows의 ':' 구분과 달리 데이터가 "전용면적 | 29.09㎡" 형식이라 '|' 사용).
+export function parseAreaRows(text?: string | null): AreaRow[] {
+  const rows: AreaRow[] = [];
+  for (const line of splitLines(text)) {
+    const idx = line.indexOf('|');
+    if (idx === -1) continue;
+    const label = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim();
+    if (!label || !value) continue;
+    rows.push({ label, value });
+  }
+  return rows;
+}
+
 export type FloorplanCaption = { text: string | null; isImageCut: boolean; isSoldOut: boolean };
 
 // 평면도 사진 전용 캡션 파서 — "(분양완료)"가 들어 있으면 분양 완료 타입으로 처리하고 화면

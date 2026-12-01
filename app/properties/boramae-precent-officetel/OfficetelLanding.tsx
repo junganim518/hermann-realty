@@ -11,7 +11,7 @@ import PhotoLightbox, { type LightboxState } from './PhotoLightbox';
 import { photoTagLabel, parsePhotoCaption } from '@/lib/precentOfficetelTags';
 import {
   splitLines, parseOverviewRows, parseFaq, parseStats, parseTargetItems, classifyLocationLine,
-  parseFloorplanCaption,
+  parseFloorplanCaption, parseAreaRows,
   type OverviewRow,
 } from './officetelParsers';
 import {
@@ -45,6 +45,7 @@ export type OfficetelPageData = {
   items_text?: string | null;
   faq_text?: string | null;
   stats_text?: string | null;
+  floorplan_area_text?: string | null;
 };
 
 export type OfficetelPhoto = { id: string; url: string; sort_order: number; tag?: string | null; caption?: string | null };
@@ -267,6 +268,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
   const floorplanActive = floorplanPhotos.filter(p => !parseFloorplanCaption(p.caption).isSoldOut);
   const floorplanSoldOut = floorplanPhotos.filter(p => parseFloorplanCaption(p.caption).isSoldOut);
   const floorplanOrdered = [...floorplanActive, ...floorplanSoldOut];
+  const areaRows = parseAreaRows(data.floorplan_area_text);
   const mosaicPhotos = photos.filter(p => p.tag !== 'floorplan' && !usedPhotoIds.has(p.id));
 
   const title = data.title ?? '프리센트 오피스텔 특별분양';
@@ -361,7 +363,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
             <SectionHead eyebrow="Floor Plan" title="평면도" />
             <div className={styles.floorplanGrid} data-has-sold-out={floorplanSoldOut.length > 0 ? 'true' : 'false'} data-reveal>
               <div className={styles.floorplanColActive}>
-                {floorplanActive.map(p => {
+                {floorplanActive.map((p, i) => {
                   const { text: cleanCaption, isImageCut } = parseFloorplanCaption(p.caption);
                   const label = cleanCaption || '평면도';
                   return (
@@ -379,6 +381,19 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
                       <div className={styles.floorplanCardFooter}>
                         <span className={styles.floorplanMeta}>{label}</span>
                       </div>
+                      {i === 0 && areaRows.length > 0 && (
+                        <table className={styles.floorplanAreaTable}>
+                          <caption className={styles.srOnly}>{label} 면적 구성</caption>
+                          <tbody>
+                            {areaRows.map(row => (
+                              <tr key={row.label}>
+                                <th scope="row">{row.label}</th>
+                                <td>{row.value}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
                     </div>
                   );
                 })}
