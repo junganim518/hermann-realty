@@ -1,25 +1,25 @@
 // 프리센트 오피스텔 페이지 전용 — 직접 그린 라인+플랫 일러스트(순수 SVG, 서버에서도 렌더됨).
 // 실존 브랜드/로고/캐릭터/실제 건물 특징을 모방하지 않은 단순 도형이며, 글자(<text>)는 전혀 쓰지 않는다.
-// 다크 톤 전용 — 면은 어두운 남색/회색(CREAM), 보조 밝은 하이라이트(PAPER), 선/포인트는 골드(GOLD)와
-// 밝은 베이지 선(INK)으로 재채색했다(기존 "밝은 면 + 어두운 선" 조합을 다크 배경에 맞게 뒤집은 것).
+// 아래 다크 톤 상수(INK/CREAM/PAPER/OUTLINE/LIGHT_GOLD)는 입지·주거 환경 카드의 이미지 영역(사진/
+// 일러스트 장면, Scene 4종)에만 쓴다 — 그 영역은 밝은 팔레트로 바꾸지 않고 어두운 톤 그대로 유지.
 // 크기는 각 사용처의 CSS(officetel.module.css)가 descendant `svg` 선택자로 지정한다
 // (여기서는 크기 속성을 주지 않음 — 장식용이라 aria-hidden="true").
 import type { ReactNode } from 'react';
 
 const INK = '#D9D4C8';     // 구조선(밝은 베이지) — 어두운 배경에서도 또렷하게 보임
-const GOLD = '#C9A15B';    // 포인트 골드
 const CREAM = '#262A36';   // 주요 면(어두운 남색/회색)
 const PAPER = '#F2EEE6';   // 보조 하이라이트(밝은 베이지) — 불빛/창문 등
 const OUTLINE = '#3A3E4A'; // 실루엣/덩어리
 const LIGHT_GOLD = '#E8C27A'; // 장면 속 창문/간판 점등 전용 — 눈에 확실히 들어오는 밝은 골드
 
-// 밝은 카드(크림 베이지, officetel.module.css의 --of-card-bg 계열) 위에 놓이는 아이콘/일러스트 전용 색.
-// 위 다크 톤 상수는 어두운 장면(Scene 4종)과 FAQ 아이콘(어두운 섹션 배경 위)에 계속 쓰고, 품목/입지/
-// 추천 아이콘과 특별 혜택 일러스트처럼 "크림 카드 위"에 놓이는 것만 아래 LC_* 로 재채색한다.
-const LC_INK = '#3A2F26';   // 선/윤곽(진한 갈색)
-const LC_GOLD = '#8A5F1B';  // 포인트 골드(대비 확보용으로 어둡게)
-const LC_FACE = '#E9DEC8';  // 주요 면(밝은 베이지) — 카드 배경(--of-card-bg) 위에 바로 놓일 때
-const LC_FACE2 = '#D8C49C'; // 주요 면/강조 면(진한 베이지) — 아이콘 배지(--of-card-bg-alt) 위에 놓일 때
+// 밝은 카드(흰 배경, officetel.module.css의 --of-card-bg 계열) 위에 놓이는 아이콘/일러스트 전용 색 —
+// 프리센트 상가임대 페이지 팔레트에 맞춰 진한 회색 선 + 주황 포인트 + 연한 주황/회색 면으로 재채색.
+// 위 다크 톤 상수(CREAM/INK/GOLD/PAPER/OUTLINE/LIGHT_GOLD)는 어두운 장면(Scene 4종)에만 계속 쓰고,
+// FAQ 아이콘(이제 밝은 섹션 배경 위) + 품목/입지/추천 아이콘 + 특별 혜택 일러스트는 아래 LC_* 로 재채색.
+const LC_INK = '#374151';   // 선/윤곽(진한 회색) — 상가 값
+const LC_GOLD = '#c47c30';  // 포인트 주황 — 상가 메인 색(아이콘/도형용, 비문자 UI라 3:1 기준 통과)
+const LC_FACE = '#F3F4F6';  // 주요 면(연한 회색) — 상가 값
+const LC_FACE2 = '#f0dcc8'; // 강조 면(연한 주황) — 상가 값
 
 function Base({ viewBox, children, slice }: { viewBox: string; children: ReactNode; slice?: boolean }) {
   return (
@@ -64,16 +64,17 @@ export function BenefitIllustration() {
   );
 }
 
-// FAQ 제목 옆 — 말풍선 + 물음표(모양만, <text> 아님)
+// FAQ 제목 옆 — 말풍선 + 물음표(모양만, <text> 아님). 섹션 헤더가 밝은 배경 위에 있으므로
+// 다크 톤(CREAM/INK/GOLD)이 아니라 카드용 밝은 팔레트(LC_*)로 그린다.
 export function FaqIllustration() {
   return (
     <Base viewBox="0 0 48 48">
       <path
         d="M8 10h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H20l-8 8v-8h-4a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"
-        fill={CREAM} stroke={INK} strokeWidth="2.2" strokeLinejoin="round"
+        fill={LC_FACE2} stroke={LC_INK} strokeWidth="2.2" strokeLinejoin="round"
       />
-      <path d="M19 20a5 5 0 1 1 7.8 4.1c-1.6 1.1-2.3 1.9-2.3 3.4" fill="none" stroke={GOLD} strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="24.2" cy="32.4" r="1.6" fill={GOLD} />
+      <path d="M19 20a5 5 0 1 1 7.8 4.1c-1.6 1.1-2.3 1.9-2.3 3.4" fill="none" stroke={LC_GOLD} strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="24.2" cy="32.4" r="1.6" fill={LC_GOLD} />
     </Base>
   );
 }

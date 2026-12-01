@@ -7,7 +7,6 @@ import RevealObserver from './RevealObserver';
 import MobileInquiryBar from './MobileInquiryBar';
 import CountUpValue from './CountUpValue';
 import PhotoLightbox, { type LightboxState } from './PhotoLightbox';
-import { notoSansKR, notoSerifKR } from './fonts';
 import { photoTagLabel, parsePhotoCaption } from '@/lib/precentOfficetelTags';
 import {
   splitLines, parseOverviewRows, parseFaq, parseStats, parseTargetItems, classifyLocationLine,
@@ -48,30 +47,37 @@ export type OfficetelPageData = {
 
 export type OfficetelPhoto = { id: string; url: string; sort_order: number; tag?: string | null; caption?: string | null };
 
+// "프리센트" 글자만 상가 페이지처럼 주황으로 강조(렌더링에서만 span으로 감싸고, title 데이터
+// 자체는 바꾸지 않음 — 메타데이터/JSON-LD/관리자 화면은 그대로 원본 문자열을 씀).
+function highlightPrecent(line: string): ReactNode {
+  const idx = line.indexOf('프리센트');
+  if (idx === -1) return line;
+  return (
+    <>
+      {line.slice(0, idx)}
+      <span className={styles.heroHighlight}>프리센트</span>
+      {line.slice(idx + 4)}
+    </>
+  );
+}
+
 // 히어로 제목 줄바꿈 — title 데이터 자체(메타데이터/JSON-LD/관리자 화면에 쓰이는 원본 문자열)는
 // 건드리지 않고, 이 h1 렌더링에서만 줄을 나눈다. "\n"이 있으면 그 자리에서, 없으면 "오피스텔" 단어
 // 바로 앞 공백에서 한 번만 나누고, 그 단어가 없으면 원래 문자열 그대로(자연 줄바꿈에 맡김).
 function renderHeroTitle(title: string): ReactNode {
+  let lines: string[];
   if (title.includes('\n')) {
-    const lines = title.split('\n');
-    return lines.map((line, i) => (
-      <Fragment key={i}>
-        {line}
-        {i < lines.length - 1 && <br />}
-      </Fragment>
-    ));
+    lines = title.split('\n');
+  } else {
+    const idx = title.indexOf('오피스텔');
+    lines = idx > 0 && title[idx - 1] === ' ' ? [title.slice(0, idx - 1), title.slice(idx)] : [title];
   }
-  const idx = title.indexOf('오피스텔');
-  if (idx > 0 && title[idx - 1] === ' ') {
-    return (
-      <>
-        {title.slice(0, idx - 1)}
-        <br />
-        {title.slice(idx)}
-      </>
-    );
-  }
-  return title;
+  return lines.map((line, i) => (
+    <Fragment key={i}>
+      {highlightPrecent(line)}
+      {i < lines.length - 1 && <br />}
+    </Fragment>
+  ));
 }
 
 function SectionHead({ eyebrow, title, sub, icon }: { eyebrow: string; title: string; sub?: string; icon?: React.ReactNode }) {
@@ -260,15 +266,11 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
   const title = data.title ?? '프리센트 오피스텔 특별분양';
   const rootId = 'of-landing-root';
 
-  // 자동 번호 — 값이 있는 섹션만 실제로 렌더링되는 순서대로 01, 02, ... 가 매겨짐(하드코딩 없음).
-  let sectionCounter = 0;
-  const sectionNum = () => String(++sectionCounter).padStart(2, '0');
-
   const mosaicVisible = mosaicPhotos.length >= 5 ? mosaicPhotos.slice(0, 5) : mosaicPhotos;
   const mosaicMoreCount = mosaicPhotos.length > 5 ? mosaicPhotos.length - 5 : 0;
 
   return (
-    <main id={rootId} className={`${styles.root} ${notoSansKR.variable} ${notoSerifKR.variable}`}>
+    <main id={rootId} className={styles.root}>
       <RevealObserver rootId={rootId} />
 
       {/* ── 히어로 (레이아웃 그대로, 새 다크 톤에 어울리게 배지/버튼 색만 조정) ── */}
@@ -325,7 +327,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {infoItems.length > 0 && (
         <section className={styles.sectionLight}>
           <div className={styles.wrap}>
-            <SectionHead eyebrow={`${sectionNum()} · Overview`} title="핵심 정보" />
+            <SectionHead eyebrow="Overview" title="핵심 정보" />
             <div className={styles.infoGrid}>
               {infoItems.map(item => {
                 const Icon = INFO_ICON[item.key] ?? Home;
@@ -350,7 +352,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {mosaicPhotos.length > 0 && (
         <section className={styles.sectionAlt}>
           <div className={styles.wrap}>
-            <SectionHead eyebrow={`${sectionNum()} · Gallery`} title="사진으로 미리 보기" />
+            <SectionHead eyebrow="Gallery" title="사진으로 미리 보기" />
             <div className={mosaicPhotos.length >= 5 ? styles.mosaicFull : styles.mosaicSimple}>
               {mosaicVisible.map((p, i) => {
                 const isBig = mosaicPhotos.length >= 5 && i === 0;
@@ -371,6 +373,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
                       loading="lazy"
                       className={styles.mosaicImg}
                     />
+                    {!isOverlay && cleanCaption && <span className={styles.mosaicCaption}>{cleanCaption}</span>}
                     {isImageCut && !isOverlay && <span className={styles.imageCutBadge}>이미지컷</span>}
                     {isOverlay && (
                       <span className={styles.mosaicMore}>+{mosaicMoreCount}장 더보기</span>
@@ -387,7 +390,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {data.guarantee_title && (
         <section className={styles.sectionLight}>
           <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
-            <SectionHead eyebrow={`${sectionNum()} · Benefit`} title="특별 혜택" />
+            <SectionHead eyebrow="Benefit" title="특별 혜택" />
             <div className={styles.benefitGrid} data-reveal>
               <div className={styles.benefitIlluWrap}>
                 <BenefitIllustration />
@@ -407,7 +410,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {floorplanPhotos.length > 0 && (
         <section className={styles.sectionLight}>
           <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
-            <SectionHead eyebrow={`${sectionNum()} · Floor Plan`} title="평면도" />
+            <SectionHead eyebrow="Floor Plan" title="평면도" />
             <div className={styles.floorplanRow} data-reveal>
               {floorplanPhotos.map((p, i) => {
                 const { text: cleanCaption, isImageCut } = parsePhotoCaption(p.caption);
@@ -446,7 +449,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {overviewRows.length > 0 && (
         <section className={styles.sectionAlt}>
           <div className={styles.wrap}>
-            <SectionHead eyebrow={`${sectionNum()} · Complex`} title="단지 개요" />
+            <SectionHead eyebrow="Complex" title="단지 개요" />
             <ComplexBanner photo={exteriorPhoto} tagValue="exterior" overviewRows={overviewRows} onOpen={p => openLightbox([p], 0)} />
           </div>
         </section>
@@ -456,7 +459,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {itemLines.length > 0 && (
         <section className={styles.sectionLight}>
           <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
-            <SectionHead eyebrow={`${sectionNum()} · Items`} title="기본 제공 품목" />
+            <SectionHead eyebrow="Items" title="기본 제공 품목" />
             <div className={styles.itemsGrid}>
               {itemLines.map((line, i) => {
                 const Icon = ITEM_ICON_MAP[matchItemIcon(line)];
@@ -476,7 +479,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {(transportLines.length > 0 || infraLines.length > 0 || schoolLines.length > 0 || buildingLines.length > 0) && (
         <section className={styles.sectionAlt}>
           <div className={`${styles.wrap} ${styles.wrapWide}`}>
-            <SectionHead eyebrow={`${sectionNum()} · Location & Living`} title="입지·주거 환경" />
+            <SectionHead eyebrow="Location & Living" title="입지·주거 환경" />
             <div className={styles.photoCardGrid} data-count={photoCardCount}>
               {transportLines.length > 0 && (
                 <PhotoCard
@@ -535,7 +538,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {targetItems.length > 0 && (
         <section className={styles.sectionLight}>
           <div className={styles.wrap}>
-            <SectionHead eyebrow={`${sectionNum()} · For You`} title="이런 분께 추천합니다" />
+            <SectionHead eyebrow="For You" title="이런 분께 추천합니다" />
             <div className={styles.targetGrid} data-count={targetItems.length}>
               {targetItems.map((item, i) => {
                 const Icon = TARGET_ICONS[i % TARGET_ICONS.length];
@@ -558,7 +561,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
       {faqItems.length > 0 && (
         <section className={styles.sectionAlt}>
           <div className={`${styles.wrap} ${styles.wrapNarrow}`}>
-            <SectionHead eyebrow={`${sectionNum()} · FAQ`} title="자주 묻는 질문" icon={<FaqIllustration />} />
+            <SectionHead eyebrow="Faq" title="자주 묻는 질문" icon={<FaqIllustration />} />
             <div data-reveal>
               {faqItems.map((item, i) => (
                 <details key={i} className={styles.faqItem}>
@@ -589,7 +592,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
         <div className={styles.wrap}>
           <div className={styles.inquiryGrid}>
             <div data-reveal>
-              <span className={styles.eyebrow}>{`${sectionNum()} · Contact`}</span>
+              <span className={styles.eyebrow}>Contact</span>
               <h2 className={styles.inquiryHeading}>
                 분양 문의 &amp;<br />
                 <span className={styles.inquiryGold}>조건 상담</span>
@@ -609,7 +612,7 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
                 </a>
                 <div className={styles.contactRow}>
                   <div className={styles.contactIconWrapSoft}>
-                    <MapPin size={20} color="#C9A15B" strokeWidth={1.8} />
+                    <MapPin size={20} color="#888" strokeWidth={1.8} />
                   </div>
                   <div>
                     <div className={styles.contactLabel}>중개사무소</div>
@@ -622,6 +625,24 @@ export default function OfficetelLanding({ data, photos }: { data: OfficetelPage
               <h3 className={styles.inquiryCardTitle}>분양 문의 접수</h3>
               <OfficetelInquiryForm />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 하단 CTA 띠 (상가 페이지 하단 CTA와 동일 구조) ── */}
+      <section className={styles.ctaBand}>
+        <div className={styles.ctaBandInner}>
+          <p className={styles.ctaBandEyebrow}>보라매역 더블역세권</p>
+          <p className={styles.ctaBandTitle}>프리센트 오피스텔 특별분양,</p>
+          <p className={styles.ctaBandTitleGold}>헤르만부동산에 문의하세요</p>
+          <div className={`${styles.ctaGroup} ${styles.ctaBandBtns}`}>
+            <a href="tel:01086808151" className={styles.ctaBtn} style={{ fontSize: '16px', padding: '16px 36px' }}>
+              <Phone size={16} strokeWidth={2} />
+              지금 전화하기
+            </a>
+            <a href="#officetel-inquiry" className={styles.ctaOutline} style={{ fontSize: '16px', padding: '16px 26px' }}>
+              온라인 문의 접수
+            </a>
           </div>
         </div>
       </section>
