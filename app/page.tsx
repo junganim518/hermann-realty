@@ -180,20 +180,13 @@ export default function Home() {
     };
   }, [contactOpen]);
 
-  const heroSlides: {
+  type HeroSlide = {
     image: string | null; sub: string; title: string; desc: string; body: string;
     primaryHref: string; primaryLabel: string;
-  }[] = [
-    // 오피스텔 특별분양 페이지가 게시 상태일 때만(officetelHero !== null) 맨 앞에 추가되는 슬라이드.
-    ...(officetelHero ? [{
-      image: officetelHero.image,
-      sub: '신규 분양 · 보라매역 프리센트',
-      title: '오피스텔 특별분양',
-      desc: '7호선·신림선 더블역세권, 즉시 입주 가능',
-      body: '',
-      primaryHref: '/properties/boramae-precent-officetel',
-      primaryLabel: '특별분양 보기',
-    }] : []),
+  };
+
+  // 기존 3개 슬라이드 — 상대 순서 그대로 유지.
+  const fixedHeroSlides: HeroSlide[] = [
     {
       image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=80',
       sub: '상가 · 사무실 NO.1 전문 중개',
@@ -222,6 +215,22 @@ export default function Home() {
       primaryLabel: '전문 페이지 보기',
     },
   ];
+
+  // 오피스텔 특별분양 페이지가 게시 상태일 때만(officetelHero !== null) 세 번째 자리에 끼워 넣는다
+  // — 기존 슬라이드가 2개 미만이면 자연히 맨 뒤로 간다(slice(2)가 빈 배열이 되므로).
+  const officetelSlide: HeroSlide | null = officetelHero ? {
+    image: officetelHero.image,
+    sub: '신규 분양 · 보라매역 프리센트',
+    title: '오피스텔 특별분양',
+    desc: '7호선·신림선 더블역세권, 즉시 입주 가능',
+    body: '',
+    primaryHref: '/properties/boramae-precent-officetel',
+    primaryLabel: '특별분양 보기',
+  } : null;
+
+  const heroSlides: HeroSlide[] = officetelSlide
+    ? [...fixedHeroSlides.slice(0, 2), officetelSlide, ...fixedHeroSlides.slice(2)]
+    : fixedHeroSlides;
 
   const changeSlide = (next: number) => setHeroIndex(next);
 
@@ -820,6 +829,84 @@ export default function Home() {
           <LargeStoreMobileBanner className="mobile-large-store-banner" />
           <PrecentMobileBanner className="mobile-precent-banner" />
 
+          {/* 특별 프로젝트 섹션 — 카드가 하나도 없으면(테이블 없음/전부 미노출) 섹션 자체를 숨김 */}
+          {specialProjects.length > 0 && (
+            <section className="section-pad" style={{ padding: '16px', backgroundColor: '#f9f9f9' }}>
+              <h2 className="section-title" style={{ fontSize: '24px', fontWeight: 700, textAlign: 'center', marginBottom: '24px', color: '#1a1a1a' }}>특별 프로젝트</h2>
+              <div className="special-slide-wrap">
+                <button
+                  type="button"
+                  className="special-arrow special-arrow-left"
+                  onClick={() => scrollSpecial(-1)}
+                  disabled={specialAtStart}
+                  aria-label="이전"
+                >
+                  <ChevronLeft size={22} strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  className="special-arrow special-arrow-right"
+                  onClick={() => scrollSpecial(1)}
+                  disabled={specialAtEnd}
+                  aria-label="다음"
+                >
+                  <ChevronRight size={22} strokeWidth={2.2} />
+                </button>
+                <div ref={specialSlideRef} className="grid-special">
+                  {specialProjects.map((p) => (
+                    <Link
+                      key={p.id}
+                      href={p.href}
+                      className="special-card relative rounded-[4px] overflow-hidden cursor-pointer group"
+                      style={{
+                        backgroundImage: p.image_url ? `url('${p.image_url}')` : undefined,
+                        backgroundColor: '#0a0a1e',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        display: 'block', textDecoration: 'none',
+                      }}
+                    >
+                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors"></div>
+                      {p.badge && (
+                        <div
+                          className="absolute top-2 right-2 bg-[#e2a06e] text-white font-bold rounded-full"
+                          style={{ fontSize: '12px', padding: '4px 12px' }}
+                        >
+                          {p.badge}
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
+                        <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '4px' }}>{p.title}</h3>
+                        {p.subtitle && <p style={{ fontSize: '13px', opacity: 0.85 }}>{p.subtitle}</p>}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              {/* 모바일 슬라이드 진행 바 + 힌트 */}
+              <div className="special-progress-wrap" style={{ display: 'none', marginTop: '12px' }}>
+                <div style={{ position: 'relative', height: '3px', background: '#e5e7eb', borderRadius: '2px', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      height: '100%',
+                      width: '30%',
+                      background: '#e2a06e',
+                      borderRadius: '2px',
+                      left: `${specialProgress * 70}%`,
+                      transition: 'left 0.08s ease-out',
+                    }}
+                  />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '3px', marginTop: '6px', fontSize: '10.5px', color: '#888' }}>
+                  옆으로 넘겨보세요
+                  <ChevronRight size={13} strokeWidth={2.2} />
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* 매물 종류 섹션 */}
           <section className="section-pad" style={{ padding: '16px', backgroundColor: '#fff' }}>
             <h2 className="section-title" style={{ fontSize: '24px', fontWeight: 700, textAlign: 'center', marginBottom: '24px', color: '#1a1a1a' }}>매물종류</h2>
@@ -949,84 +1036,6 @@ export default function Home() {
               </div>
             </div>
           </section>
-
-          {/* 특별 프로젝트 섹션 — 카드가 하나도 없으면(테이블 없음/전부 미노출) 섹션 자체를 숨김 */}
-          {specialProjects.length > 0 && (
-            <section className="section-pad" style={{ padding: '16px', backgroundColor: '#f9f9f9' }}>
-              <h2 className="section-title" style={{ fontSize: '24px', fontWeight: 700, textAlign: 'center', marginBottom: '24px', color: '#1a1a1a' }}>특별 프로젝트</h2>
-              <div className="special-slide-wrap">
-                <button
-                  type="button"
-                  className="special-arrow special-arrow-left"
-                  onClick={() => scrollSpecial(-1)}
-                  disabled={specialAtStart}
-                  aria-label="이전"
-                >
-                  <ChevronLeft size={22} strokeWidth={2.2} />
-                </button>
-                <button
-                  type="button"
-                  className="special-arrow special-arrow-right"
-                  onClick={() => scrollSpecial(1)}
-                  disabled={specialAtEnd}
-                  aria-label="다음"
-                >
-                  <ChevronRight size={22} strokeWidth={2.2} />
-                </button>
-                <div ref={specialSlideRef} className="grid-special">
-                  {specialProjects.map((p) => (
-                    <Link
-                      key={p.id}
-                      href={p.href}
-                      className="special-card relative rounded-[4px] overflow-hidden cursor-pointer group"
-                      style={{
-                        backgroundImage: p.image_url ? `url('${p.image_url}')` : undefined,
-                        backgroundColor: '#0a0a1e',
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        display: 'block', textDecoration: 'none',
-                      }}
-                    >
-                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors"></div>
-                      {p.badge && (
-                        <div
-                          className="absolute top-2 right-2 bg-[#e2a06e] text-white font-bold rounded-full"
-                          style={{ fontSize: '12px', padding: '4px 12px' }}
-                        >
-                          {p.badge}
-                        </div>
-                      )}
-                      <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                        <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '4px' }}>{p.title}</h3>
-                        {p.subtitle && <p style={{ fontSize: '13px', opacity: 0.85 }}>{p.subtitle}</p>}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-              {/* 모바일 슬라이드 진행 바 + 힌트 */}
-              <div className="special-progress-wrap" style={{ display: 'none', marginTop: '12px' }}>
-                <div style={{ position: 'relative', height: '3px', background: '#e5e7eb', borderRadius: '2px', overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      height: '100%',
-                      width: '30%',
-                      background: '#e2a06e',
-                      borderRadius: '2px',
-                      left: `${specialProgress * 70}%`,
-                      transition: 'left 0.08s ease-out',
-                    }}
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '3px', marginTop: '6px', fontSize: '10.5px', color: '#888' }}>
-                  옆으로 넘겨보세요
-                  <ChevronRight size={13} strokeWidth={2.2} />
-                </div>
-              </div>
-            </section>
-          )}
 
           {/* 최신매물 섹션 */}
           <section className="section-pad" style={{ padding: '16px', backgroundColor: '#fff' }}>
