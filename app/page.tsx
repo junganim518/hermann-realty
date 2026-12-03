@@ -43,6 +43,118 @@ export default function Home() {
     const step = Math.max(280, el.clientWidth * 0.8);
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
+
+  // ── 특별 프로젝트 섹션 — 테마별 매물 검색과 같은 가로 슬라이드 방식(화살표/스와이프) ──
+  type SpecialProject = {
+    id: string; title: string; subtitle: string | null; badge: string | null;
+    href: string; image_url: string | null; source_key: string | null; sort_order: number;
+  };
+  const [specialProjects, setSpecialProjects] = useState<SpecialProject[]>([]);
+  const specialSlideRef = useRef<HTMLDivElement | null>(null);
+  const [specialProgress, setSpecialProgress] = useState(0);
+  const [specialAtStart, setSpecialAtStart] = useState(true);
+  const [specialAtEnd, setSpecialAtEnd] = useState(false);
+
+  useEffect(() => {
+    const el = specialSlideRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setSpecialProgress(max <= 0 ? 0 : Math.max(0, Math.min(1, el.scrollLeft / max)));
+      setSpecialAtStart(el.scrollLeft <= 1);
+      setSpecialAtEnd(max <= 0 || el.scrollLeft >= max - 1);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [specialProjects]); // 목록이 비동기로 채워지므로 로드 후 다시 측정
+
+  const scrollSpecial = (dir: 1 | -1) => {
+    const el = specialSlideRef.current;
+    if (!el) return;
+    const step = Math.max(280, el.clientWidth * 0.8);
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  // 메인 히어로 오피스텔 슬라이드용 — 오피스텔 특별분양 페이지가 게시 상태일 때만 데이터가 채워짐.
+  // 조회 실패/미게시는 null로 남아 슬라이드가 조용히 생략된다(메인 페이지 전체에 영향 없음).
+  const [officetelHero, setOfficetelHero] = useState<{ image: string | null } | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data: pageRow, error } = await supabase
+          .from('precent_officetel_page_public')
+          .select('id')
+          .maybeSingle();
+        if (error || !pageRow) return; // 미게시 또는 뷰/테이블 없음 → 슬라이드 없음
+        let image: string | null = null;
+        const { data: photos } = await supabase
+          .from('precent_officetel_photos_public')
+          .select('url')
+          .order('sort_order')
+          .limit(1);
+        image = photos?.[0]?.url ?? null;
+        if (!image) {
+          // 오피스텔 대표 사진이 없으면 상가 페이지 대표 사진(precent_gallery 첫 장)으로 대체
+          const { data: galleryPhotos } = await supabase
+            .from('precent_gallery')
+            .select('url')
+            .order('sort_order')
+            .limit(1);
+          image = galleryPhotos?.[0]?.url ?? null;
+        }
+        setOfficetelHero({ image });
+      } catch (err) {
+        console.error('[메인 오피스텔 슬라이드 조회 실패]', err);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('special_projects_public')
+          .select('*')
+          .order('sort_order');
+        if (error || !data) { setSpecialProjects([]); return; }
+
+        // source_key가 'precent_officetel'인 카드는 오피스텔 페이지 게시 상태일 때만 노출
+        // (미게시면 링크가 404가 되므로). 다른 카드는 항상 노출.
+        const needsOfficetelCheck = data.some((p: any) => p.source_key === 'precent_officetel');
+        let officetelPublished = true;
+        if (needsOfficetelCheck) {
+          const { data: pageRow } = await supabase.from('precent_officetel_page_public').select('id').maybeSingle();
+          officetelPublished = !!pageRow;
+        }
+        const filtered = (data as SpecialProject[]).filter(p => p.source_key !== 'precent_officetel' || officetelPublished);
+
+        // image_url이 비어 있으면 source_key에 따라 해당 페이지 대표 사진 자동 사용
+        const withImages = await Promise.all(filtered.map(async (p) => {
+          if (p.image_url) return p;
+          let autoImage: string | null = null;
+          if (p.source_key === 'precent_officetel') {
+            const { data: photos } = await supabase.from('precent_officetel_photos_public').select('url').order('sort_order').limit(1);
+            autoImage = photos?.[0]?.url ?? null;
+          } else if (p.source_key === 'precent') {
+            const { data: gallery } = await supabase.from('precent_gallery').select('url').order('sort_order').limit(1);
+            autoImage = gallery?.[0]?.url ?? null;
+          }
+          return { ...p, image_url: autoImage };
+        }));
+        setSpecialProjects(withImages);
+      } catch (err) {
+        console.error('[특별 프로젝트 조회 실패]', err);
+        setSpecialProjects([]);
+      }
+    })();
+  }, []);
+
   const [isAdmin, setIsAdmin] = useState(false);
   const [recentProperties, setRecentProperties] = useState<any[]>([]);
   const contactRef = useRef<HTMLDivElement>(null);
@@ -68,14 +180,28 @@ export default function Home() {
     };
   }, [contactOpen]);
 
-  const heroSlides = [
+  const heroSlides: {
+    image: string | null; sub: string; title: string; desc: string; body: string;
+    primaryHref: string; primaryLabel: string;
+  }[] = [
+    // 오피스텔 특별분양 페이지가 게시 상태일 때만(officetelHero !== null) 맨 앞에 추가되는 슬라이드.
+    ...(officetelHero ? [{
+      image: officetelHero.image,
+      sub: '신규 분양 · 보라매역 프리센트',
+      title: '오피스텔 특별분양',
+      desc: '7호선·신림선 더블역세권, 즉시 입주 가능',
+      body: '',
+      primaryHref: '/properties/boramae-precent-officetel',
+      primaryLabel: '특별분양 보기',
+    }] : []),
     {
       image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=80',
       sub: '상가 · 사무실 NO.1 전문 중개',
       title: '헤르만부동산',
       desc: '공인중개사사무소',
       body: '상가와 사무실 중개의 모든 것을 헤르만부동산이 책임집니다.\n고객의 이익을 최우선으로, 언제나 정직하게 임하겠습니다.',
-      largeStore: false,
+      primaryHref: '/map',
+      primaryLabel: '매물 검색하기',
     },
     {
       image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600&q=80',
@@ -83,7 +209,8 @@ export default function Home() {
       title: '믿을 수 있는 중개',
       desc: '헤르만부동산이 함께하겠습니다',
       body: '화려한 말보다 진심 어린 행동으로 증명합니다.\n헤르만부동산은 성실한 중개로 고객과 신뢰를 쌓아갑니다.',
-      largeStore: false,
+      primaryHref: '/map',
+      primaryLabel: '매물 검색하기',
     },
     {
       image: 'https://images.unsplash.com/photo-1644079446600-219068676743?w=1600&q=80',
@@ -91,7 +218,8 @@ export default function Home() {
       title: '대형 매장 중개 전문',
       desc: '100평 이상 대형 상가 부지를 찾아드립니다',
       body: '주차 30대 이상 · 1층 단독건물 · 1,000세대 이상 배후세대\n헤르만부동산이 대형 부지를 전문으로 중개합니다.',
-      largeStore: true,
+      primaryHref: '/properties/large-store',
+      primaryLabel: '전문 페이지 보기',
     },
   ];
 
@@ -291,6 +419,50 @@ export default function Home() {
         .theme-arrow:disabled { opacity: 0; pointer-events: none; }
         .theme-arrow-left { left: -10px; }
         .theme-arrow-right { right: -10px; }
+
+        /* ── 특별 프로젝트: 테마별 매물 검색과 같은 가로 슬라이드 방식, 카드는 내용 기준 크기(고정 5분할 아님) ── */
+        .special-slide-wrap { position: relative; }
+        .grid-special {
+          display: flex;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scroll-snap-type: x mandatory;
+          scroll-behavior: smooth;
+          gap: 16px;
+          padding: 0 4px 4px;
+          margin: 0 -4px;
+          scrollbar-width: none;
+        }
+        .grid-special::-webkit-scrollbar { display: none; }
+        .grid-special .special-card {
+          flex: 0 0 340px;
+          min-width: 340px;
+          scroll-snap-align: start;
+          height: 280px;
+        }
+        .special-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: #fff;
+          border: 1px solid #e5e7eb;
+          box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          z-index: 5;
+          color: #1a1a1a;
+          transition: all 0.15s ease;
+        }
+        .special-arrow:hover { background: #1a1a1a; color: #e2a06e; border-color: #1a1a1a; }
+        .special-arrow:disabled { opacity: 0; pointer-events: none; }
+        .special-arrow-left { left: -10px; }
+        .special-arrow-right { right: -10px; }
+        .special-progress-wrap { display: none; }
         .sidebar-left  { display: block; }
         .sidebar-right { display: block; }
         .sidebar-large-store { display: block; }
@@ -326,6 +498,7 @@ export default function Home() {
             min-width: calc((100% - 24px) / 3) !important;
             height: 240px !important;
           }
+          .grid-special .special-card { flex: 0 0 300px !important; min-width: 300px !important; height: 240px !important; }
           .prop-grid { grid-template-columns: repeat(2, 1fr) !important; }
           .card-img { height: 200px !important; }
           .center-content { padding-bottom: 80px !important; }
@@ -387,6 +560,12 @@ export default function Home() {
           /* 모바일에서는 화살표 버튼 숨김 (스와이프로 대체) */
           .theme-arrow { display: none !important; }
 
+          /* 특별 프로젝트: 모바일은 화면 대부분을 채우는 카드 1장 + 다음 카드 살짝 보임(스와이프) */
+          .grid-special { gap: 10px !important; }
+          .grid-special .special-card { flex: 0 0 78% !important; min-width: 78% !important; height: 200px !important; }
+          .special-arrow { display: none !important; }
+          .special-progress-wrap { display: block !important; }
+
           /* 전체매물 보기 버튼 컴팩트 */
           .view-all-btn {
             padding: 8px 18px !important;
@@ -447,12 +626,16 @@ export default function Home() {
           }}
         >
           {heroSlides.map((slide, i) => (
-            <img
-              key={i}
-              src={slide.image}
-              alt=""
-              style={{ width: '100%', height: '100%', objectFit: 'cover', flexShrink: 0, minHeight: '400px' }}
-            />
+            slide.image ? (
+              <img
+                key={i}
+                src={slide.image}
+                alt=""
+                style={{ width: '100%', height: '100%', objectFit: 'cover', flexShrink: 0, minHeight: '400px' }}
+              />
+            ) : (
+              <div key={i} style={{ width: '100%', height: '100%', flexShrink: 0, minHeight: '400px', background: '#0a0a1e' }} />
+            )
           ))}
         </div>
 
@@ -474,22 +657,18 @@ export default function Home() {
           <p className="hero-desc text-[18px] md:text-[22px] font-light text-[rgba(255,255,255,0.9)] tracking-[0.05em] m-0 p-0">
             {heroSlides[heroIndex].desc}
           </p>
-          <p className="hero-body text-[15px] text-[rgba(255,255,255,0.75)] leading-relaxed m-0 p-0 whitespace-pre-line">
-            {heroSlides[heroIndex].body}
-          </p>
+          {heroSlides[heroIndex].body && (
+            <p className="hero-body text-[15px] text-[rgba(255,255,255,0.75)] leading-relaxed m-0 p-0 whitespace-pre-line">
+              {heroSlides[heroIndex].body}
+            </p>
+          )}
         </div>
 
         {/* 레이어 3: 버튼 (슬라이드와 독립적으로 항상 표시) */}
         <div className="hero-btns" style={{ position: 'absolute', bottom: '80px', left: '50%', transform: 'translateX(-50%)', zIndex: 3, display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', maxWidth: '400px', padding: '0 20px' }}>
-          {heroSlides[heroIndex].largeStore ? (
-            <Link href="/properties/large-store" className="bg-[#e2a06e] hover:bg-[#A06828] text-white rounded-lg transition" style={{ textDecoration: 'none', width: '160px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, fontSize: '15px', fontWeight: 700 }}>
-              전문 페이지 보기
-            </Link>
-          ) : (
-            <a href="/map" className="bg-[#e2a06e] hover:bg-[#A06828] text-white rounded-lg transition" style={{ textDecoration: 'none', width: '160px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, fontSize: '15px', fontWeight: 700 }}>
-              매물 검색하기
-            </a>
-          )}
+          <Link href={heroSlides[heroIndex].primaryHref} className="bg-[#e2a06e] hover:bg-[#A06828] text-white rounded-lg transition" style={{ textDecoration: 'none', width: '160px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, fontSize: '15px', fontWeight: 700 }}>
+            {heroSlides[heroIndex].primaryLabel}
+          </Link>
           <div ref={contactRef} style={{ position: 'relative', width: '160px' }}>
             <button
               onClick={() => setContactOpen(!contactOpen)}
@@ -770,6 +949,84 @@ export default function Home() {
               </div>
             </div>
           </section>
+
+          {/* 특별 프로젝트 섹션 — 카드가 하나도 없으면(테이블 없음/전부 미노출) 섹션 자체를 숨김 */}
+          {specialProjects.length > 0 && (
+            <section className="section-pad" style={{ padding: '16px', backgroundColor: '#f9f9f9' }}>
+              <h2 className="section-title" style={{ fontSize: '24px', fontWeight: 700, textAlign: 'center', marginBottom: '24px', color: '#1a1a1a' }}>특별 프로젝트</h2>
+              <div className="special-slide-wrap">
+                <button
+                  type="button"
+                  className="special-arrow special-arrow-left"
+                  onClick={() => scrollSpecial(-1)}
+                  disabled={specialAtStart}
+                  aria-label="이전"
+                >
+                  <ChevronLeft size={22} strokeWidth={2.2} />
+                </button>
+                <button
+                  type="button"
+                  className="special-arrow special-arrow-right"
+                  onClick={() => scrollSpecial(1)}
+                  disabled={specialAtEnd}
+                  aria-label="다음"
+                >
+                  <ChevronRight size={22} strokeWidth={2.2} />
+                </button>
+                <div ref={specialSlideRef} className="grid-special">
+                  {specialProjects.map((p) => (
+                    <Link
+                      key={p.id}
+                      href={p.href}
+                      className="special-card relative rounded-[4px] overflow-hidden cursor-pointer group"
+                      style={{
+                        backgroundImage: p.image_url ? `url('${p.image_url}')` : undefined,
+                        backgroundColor: '#0a0a1e',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        display: 'block', textDecoration: 'none',
+                      }}
+                    >
+                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors"></div>
+                      {p.badge && (
+                        <div
+                          className="absolute top-2 right-2 bg-[#e2a06e] text-white font-bold rounded-full"
+                          style={{ fontSize: '12px', padding: '4px 12px' }}
+                        >
+                          {p.badge}
+                        </div>
+                      )}
+                      <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
+                        <h3 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '4px' }}>{p.title}</h3>
+                        {p.subtitle && <p style={{ fontSize: '13px', opacity: 0.85 }}>{p.subtitle}</p>}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              {/* 모바일 슬라이드 진행 바 + 힌트 */}
+              <div className="special-progress-wrap" style={{ display: 'none', marginTop: '12px' }}>
+                <div style={{ position: 'relative', height: '3px', background: '#e5e7eb', borderRadius: '2px', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      height: '100%',
+                      width: '30%',
+                      background: '#e2a06e',
+                      borderRadius: '2px',
+                      left: `${specialProgress * 70}%`,
+                      transition: 'left 0.08s ease-out',
+                    }}
+                  />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '3px', marginTop: '6px', fontSize: '10.5px', color: '#888' }}>
+                  옆으로 넘겨보세요
+                  <ChevronRight size={13} strokeWidth={2.2} />
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* 최신매물 섹션 */}
           <section className="section-pad" style={{ padding: '16px', backgroundColor: '#fff' }}>

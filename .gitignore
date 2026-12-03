@@ -13,3 +13,6 @@ floor-plans/_source/
 # 프리센트 오피스텔 DB 마이그레이션 SQL — 사용자가 Supabase SQL Editor에서 직접 실행하는
 # 일회성 파일이라 git에 올리지 않음(루트에 untracked로 둠)
 precent_officetel_*.sql
+
+# 특별 프로젝트 섹션 DB 마이그레이션 SQL — 위와 같은 이유로 git에 올리지 않음
+special_projects.sql

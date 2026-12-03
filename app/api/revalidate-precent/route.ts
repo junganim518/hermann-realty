@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getAuthUser } from '@/lib/apiAuth';
 
-// 보라매 프리센트 방문자 페이지들만 갱신한다 — 임의 경로 재검증을 막기 위해 허용 목록으로 고정.
-const ALLOWED_PATHS = ['/properties/boramae-precent', '/properties/boramae-precent-officetel'];
+// 보라매 프리센트 방문자 페이지 + 메인 페이지(특별 프로젝트 섹션)만 갱신한다 —
+// 임의 경로 재검증을 막기 위해 허용 목록으로 고정.
+const ALLOWED_PATHS = ['/properties/boramae-precent', '/properties/boramae-precent-officetel', '/'];
 const DEFAULT_PATH = '/properties/boramae-precent';
 
 export async function POST(req: NextRequest) {
