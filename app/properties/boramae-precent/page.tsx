@@ -9,7 +9,7 @@ import { type PublicUnit, buildDisplayUnits } from './mergedUnits';
 import Gallery, { type GalleryItem } from './Gallery';
 import InquiryForm from './InquiryForm';
 
-const PAGE_TITLE = '동작 보라매역 상가임대 | 프리센트 병원·학원·F&B·오피스 공실';
+const PAGE_TITLE = '동작 보라매역 프리센트 상가임대 | 병원·클리닉·학원·F&B·오피스 | 헤르만부동산';
 const PAGE_DESCRIPTION =
   '상가·사무실 임대 전문 헤르만부동산. 동작구 보라매역 7호선·신림선 더블역세권 신축 프리센트 B1~3F 병원·클리닉·학원·F&B·오피스 공실, 층별 도면과 건물 내부 사진 확인 후 문의하세요.';
 
@@ -263,9 +263,9 @@ export default async function BoramaePresentPage() {
         <div className="pc-hero-split">
           <div className="pc-hero-left">
             <div className="pc-badge">BORAMAE · PRECENT · 2025 OPEN</div>
-            <h1 style={{ fontSize: 'clamp(26px, 4vw, 46px)', fontWeight: 900, lineHeight: 1.18, margin: '0 0 14px', letterSpacing: '-0.5px' }}>
-              동작 보라매역<br />
-              <span style={{ color: '#c47c30' }}>프리센트</span> 상가임대
+            <h1 style={{ fontSize: 'clamp(24px, 4vw, 46px)', fontWeight: 900, lineHeight: 1.18, margin: '0 0 14px', letterSpacing: '-0.5px', wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
+              동작 보라매역 <span style={{ color: '#c47c30' }}>프리센트</span> 상가임대<br />
+              병원·클리닉·학원·F&amp;B·오피스
             </h1>
             <p style={{ fontSize: 'clamp(13px, 1.6vw, 16px)', color: '#aaa', lineHeight: 1.8, margin: 0 }}>
               7호선·신림선 더블역세권, 근린상업지역<br />
