@@ -16,8 +16,8 @@ const supabaseNoStore = createClient(
 
 const PAGE_URL = 'https://hermann-realty.com/properties/boramae-precent-officetel';
 const PAGE_TITLE = '동작 보라매역 프리센트 오피스텔 특별분양 | 헤르만부동산';
-// 설명문 기본값 — 관리자 화면(기본 정보 > 핵심 한 줄 요약/페이지 제목)이 비어 있을 때만 쓰인다.
-// 우선순위는 그대로(summary_text > title > 이 기본값), 이 기본값 문구만 교체한 것.
+// 메타 설명(description/og:description/twitter:description) 고정 문구 — summary_text(관리자
+// "핵심 한 줄 요약")는 히어로 부제 전용으로만 쓰고, 메타는 summary_text/title과 분리된 이 상수만 쓴다.
 const PAGE_DESCRIPTION_DEFAULT =
   '동작 보라매역 프리센트 오피스텔 특별분양. 7호선·신림선 더블역세권, O타입 투룸 전용 29.09㎡, 즉시 입주 가능. 분양 문의는 헤르만부동산 010-8680-8151.';
 // 오피스텔 자체 대표 사진이 없을 때의 2차 대체 이미지 — 상가 페이지(boramae-precent)가
@@ -46,7 +46,7 @@ async function fetchPublicPhotos(): Promise<OfficetelPhoto[]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageRow = await fetchPublicPage();
-  const description = pageRow?.summary_text || pageRow?.title || PAGE_DESCRIPTION_DEFAULT;
+  const description = PAGE_DESCRIPTION_DEFAULT;
 
   // 사진 조회 실패가 메타 생성 전체를 깨뜨리지 않게 분리 — 실패/미게시 시 상가 페이지와
   // 같은 고정 이미지로 대체하고, 그것조차 없을 상황은 없으므로(상수) og:image는 항상 채워짐.
