@@ -11,7 +11,7 @@ import InquiryForm from './InquiryForm';
 
 const PAGE_TITLE = '동작 보라매역 프리센트 상가임대 | 병원·클리닉·학원·F&B·오피스 | 헤르만부동산';
 const PAGE_DESCRIPTION =
-  '상가·사무실 임대 전문 헤르만부동산. 동작구 보라매역 7호선·신림선 더블역세권 신축 프리센트 B1~3F 병원·클리닉·학원·F&B·오피스 공실, 층별 도면과 건물 내부 사진 확인 후 문의하세요.';
+  '동작 보라매역 프리센트 B1~3F 상가 임대. 7호선·신림선 더블역세권, 병원·클리닉·학원·F&B·오피스 입점 문의는 헤르만부동산 010-8680-8151.';
 
 export const metadata: Metadata = {
   // absolute로 지정 — app/layout.tsx의 title.template('%s | 헤르만부동산')이 혹시 덧붙지 않도록
