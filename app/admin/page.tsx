@@ -11,6 +11,7 @@ import { categorizeReferrer, getReferrerDetail } from '@/lib/analyticsUtils';
 import { fetchAllPageViews } from '@/lib/fetchAllPageViews';
 import { ALL_THEMES } from '@/lib/themeUtils';
 import { matchRange, matchAreaRange, matchFloor } from '@/lib/propertyFilter';
+import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
 
 
 const TX_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -111,6 +112,7 @@ function AdminDashboardInner() {
   type RawView = { referrer: string | null; page: string | null; created_at: string };
   const [rawViews, setRawViews] = useState<RawView[]>([]);
   const [referralModalOpen, setReferralModalOpen] = useState(false);
+  useBodyScrollLock(referralModalOpen);
   const [selectedDate, setSelectedDate] = useState(() => new Date().toLocaleDateString('en-CA'));
   const [showAll, setShowAll] = useState(false);
   const [todayVisitors, setTodayVisitors] = useState<any[]>([]);
@@ -887,7 +889,7 @@ function AdminDashboardInner() {
               <strong style={{ color: '#1a1a1a' }}>{referralRows.reduce((s, r) => s + r.count, 0).toLocaleString()}건</strong>
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px' }}>
+            <div style={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain', padding: '20px 24px' }}>
               {(() => {
                 const rows = referralRows;
                 if (rows.length === 0) {
