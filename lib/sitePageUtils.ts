@@ -18,6 +18,17 @@ export function cleanText(value: unknown): string | null {
   return trimmed;
 }
 
+// 핵심 정보(core_items) 아이콘 허용 목록 — 공개 페이지(app/projects/[slug]/ProjectLanding.tsx의
+// CORE_ICON_MAP)·관리자 편집 화면(app/admin/sites/[id]/page.tsx)·JSON 가져오기(lib/siteImportValidate.ts)
+// 셋이 전부 이 목록을 같이 쓴다 — 하나만 늘리고 다른 곳을 깜빡하는 일을 막기 위함.
+export const CORE_ICON_OPTIONS: { value: string; label: string }[] = [
+  { value: 'type', label: '타입' }, { value: 'area', label: '면적' }, { value: 'price', label: '분양가' },
+  { value: 'movein', label: '입주' }, { value: 'option', label: '옵션' }, { value: 'parking', label: '주차' },
+  { value: 'room', label: '방/욕실' }, { value: 'maintenance', label: '관리비' }, { value: 'approval', label: '사용승인' },
+  { value: 'location', label: '위치' }, { value: 'building', label: '건물' },
+];
+export const CORE_ICON_KEYS: string[] = CORE_ICON_OPTIONS.map(o => o.value);
+
 export type ChipItem = string;
 export type StatItem = { value?: string; unit?: string; label?: string };
 export type CoreItem = { label?: string; value?: string; icon?: string };

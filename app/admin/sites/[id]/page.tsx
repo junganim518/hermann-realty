@@ -5,11 +5,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { triggerIndexNowForSite } from '@/lib/triggerIndexNow';
 import { uploadImage } from '@/lib/uploadImage';
+import { CORE_ICON_OPTIONS } from '@/lib/sitePageUtils';
 import AutoField from './AutoField';
 import ArrayFieldEditor from './ArrayFieldEditor';
 import TypesManager from './TypesManager';
 import PhotosManager from './PhotosManager';
 import PricesManager from './PricesManager';
+import ImportPanel from './ImportPanel';
 
 type SiteRow = {
   id: string;
@@ -33,13 +35,6 @@ type SiteRow = {
   meta_title: string | null;
   meta_description: string | null;
 };
-
-const ICON_OPTIONS = [
-  { value: 'type', label: '타입' }, { value: 'area', label: '면적' }, { value: 'price', label: '분양가' },
-  { value: 'movein', label: '입주' }, { value: 'option', label: '옵션' }, { value: 'parking', label: '주차' },
-  { value: 'room', label: '방/욕실' }, { value: 'maintenance', label: '관리비' }, { value: 'approval', label: '사용승인' },
-  { value: 'location', label: '위치' }, { value: 'building', label: '건물' },
-];
 
 function Section({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
   return (
@@ -101,6 +96,8 @@ export default function SiteEditorPage() {
     });
   }, [router]);
 
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     if (!authChecked || !siteId) return;
     supabase.from('site_pages').select('*').eq('id', siteId).maybeSingle().then(({ data, error }) => {
@@ -118,7 +115,7 @@ export default function SiteEditorPage() {
       } as SiteRow);
       setLoading(false);
     });
-  }, [authChecked, siteId]);
+  }, [authChecked, siteId, reloadKey]);
 
   const updateColumn = async (patch: Record<string, any>): Promise<boolean> => {
     if (!page) return false;
@@ -236,6 +233,8 @@ export default function SiteEditorPage() {
               </div>
             </div>
 
+            <ImportPanel siteId={page.id} onApplied={() => setReloadKey(k => k + 1)} />
+
             <Section title="기본 정보">
               <FormRow label="현장명"><AutoField value={page.name ?? ''} commit={commitField('name')} placeholder="예: 신길 JS타워" /></FormRow>
               <FormRow label="상단 뱃지 문구"><AutoField value={page.badge_text ?? ''} commit={commitField('badge_text')} placeholder="예: SINSIL · OFFICE · 분양" /></FormRow>
@@ -270,7 +269,7 @@ export default function SiteEditorPage() {
               <ArrayFieldEditor
                 items={page.core_items}
                 fields={[
-                  { key: 'icon', label: '아이콘', type: 'select', options: ICON_OPTIONS },
+                  { key: 'icon', label: '아이콘', type: 'select', options: CORE_ICON_OPTIONS },
                   { key: 'label', label: '라벨', placeholder: '타입' },
                   { key: 'value', label: '값', placeholder: '오피스 전용 29㎡' },
                 ]}
@@ -291,7 +290,7 @@ export default function SiteEditorPage() {
             </Section>
 
             <Section title="03 타입별 평면도" help="타입 추가 후 평면도 이미지와 면적 정보를 입력하세요. 분양 완료 호실은 캡션 끝에 (분양완료)를 붙이면 흑백+도장 처리됩니다.">
-              <TypesManager siteId={page.id} onError={setErrorMsg} />
+              <TypesManager key={reloadKey} siteId={page.id} onError={setErrorMsg} />
             </Section>
 
             <Section title="04 사진" help="여러 장 업로드 가능, 끌어서 순서 변경. 1번째 사진이 대표(큰) 사진입니다.">
@@ -299,7 +298,7 @@ export default function SiteEditorPage() {
             </Section>
 
             <Section title="05 층별 분양가" help="공개 범위 문구만 방문자에게 보입니다. 정확한 금액은 관리자만 조회 가능합니다.">
-              <PricesManager siteId={page.id} onError={setErrorMsg} />
+              <PricesManager key={reloadKey} siteId={page.id} onError={setErrorMsg} />
             </Section>
 
             <Section title="06 임대차 현황" help="번호가 자동으로 붙는 카드 목록입니다. 비어 있으면 섹션이 숨겨집니다.">
