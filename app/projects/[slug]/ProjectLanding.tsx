@@ -432,6 +432,7 @@ export default function ProjectLanding({
         <section className={sectionClass('prices')}>
           <div className={styles.wrap}>
             <SectionHead number={num.prices} eyebrow="Price" title="층별 분양가" />
+            <p className={styles.priceNoteMobile}>정확한 금액은 상담 시 안내</p>
             <div className={styles.priceGroupsRow}>
             {priceGroups.map((g, gi) => (
               <div key={gi} className={styles.priceTypeGroup}>

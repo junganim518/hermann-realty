@@ -20,17 +20,19 @@
     --fs-stat-unit: 11px;
     --fs-stat-label: 10px;
     --fs-h2: clamp(20px, 5.6vw, 22px);
-    --fs-section-num: clamp(36px, 10vw, 42px);
+    --fs-section-num: clamp(32px, 9vw, 38px);
     --fs-eyebrow: 10px;
     --fs-core-label: 11px;
-    --fs-core-value: 14px;
+    --fs-core-value: 13px;
     --fs-overview-label: 12px;
     --fs-overview-value: 13px;
     --fs-type-name: 16px;
     --fs-area-label: 12px;
     --fs-area-value: 12px;
+    --fs-price-group-title: 16px;
     --fs-price-floor-label: 13px;
     --fs-price-note: 10px;
+    --fs-price-top-note: 11px;
     --fs-price-range: clamp(16px, 4.6vw, 18px);
     --fs-location-title: 14px;
     --fs-location-desc: 12px;
@@ -66,8 +68,9 @@
 .liftedAfterStats { margin-top: -68px; padding-top: 164px !important; }
 
 @media (max-width: 760px) {
-  .sectionBeige, .sectionWhite, .sectionNavy { padding: 56px 0 52px; }
-  .liftedAfterStats { margin-top: -64px; padding-top: 120px !important; }
+  .sectionBeige, .sectionWhite, .sectionNavy { padding: 36px 0 32px; }
+  /* 36(기본 상단 패딩) + 64(숫자 띠 겹침 보정) = 100 */
+  .liftedAfterStats { margin-top: -64px; padding-top: 100px !important; }
 }
 
 /* ── 섹션 제목 ── */
@@ -86,7 +89,7 @@
 .noteCenter { font-size: 12px; color: #666; margin-top: 20px; line-height: 1.6; text-align: center; }
 
 @media (max-width: 760px) {
-  .sectionHead { gap: 12px; margin-bottom: 26px; }
+  .sectionHead { gap: 12px; margin-bottom: 18px; }
   .sectionNumber { font-size: var(--fs-section-num); }
   .sectionEyebrow { font-size: var(--fs-eyebrow); }
   .sectionTitle { font-size: var(--fs-h2); }
@@ -170,7 +173,12 @@
 .coreTextWrap { min-width: 0; }
 
 @media (max-width: 760px) {
-  .coreCard { flex: 1 1 100%; padding: 18px; }
+  /* grid 2열 — flex와 달리 홀수개일 때 마지막 카드가 남은 칸을 억지로 채우지 않고
+     한 칸만 차지한 채 자연스럽게 끝난다. */
+  .coreGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .coreCard { padding: 12px; gap: 10px; }
+  .coreIconWrap { width: 32px; height: 32px; }
+  .coreIconWrap svg { width: 16px; height: 16px; }
   .coreLabel { font-size: var(--fs-core-label); }
   .coreValue { font-size: var(--fs-core-value); line-height: 1.45; word-break: keep-all; }
 }
@@ -189,7 +197,7 @@
      줄어들어 두 칸 너비가 서로 달라진다 — grid 1열로 바꿔 항상 100% 너비로 고정한다. */
   .overviewGrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .overviewCol { width: 100%; box-sizing: border-box; }
-  .overviewRow { padding: 14px 16px; }
+  .overviewRow { padding: 10px 14px; }
   .overviewLabel { width: 78px; font-size: var(--fs-overview-label); }
   .overviewValue { font-size: var(--fs-overview-value); min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 }
@@ -216,8 +224,13 @@
 .areaRowValue { font-weight: 800; color: #1a1a1a; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
+  .typesGrid { gap: 12px; }
   .typeCard { flex: 1 1 100%; }
+  .typeHeader { padding: 12px 14px; }
+  .typeBody { padding: 12px; }
   .planImagesRow { grid-template-columns: 1fr; }
+  .planImageWrap { height: 130px; }
+  .areaRow { padding: 7px 10px; }
   .typeName { font-size: var(--fs-type-name); }
   .areaRowLabel { font-size: var(--fs-area-label); }
   .areaRowValue { font-size: var(--fs-area-value); }
@@ -232,8 +245,8 @@
 .photoMoreOverlay { position: absolute; inset: 0; background: rgba(10,10,30,0.6); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
 
 @media (max-width: 760px) {
-  .photoGrid { grid-template-columns: 1fr; grid-template-rows: 230px auto; height: auto; gap: 12px; }
-  .photoGridSecondary { grid-template-rows: 130px 130px; gap: 12px; }
+  .photoGrid { grid-template-columns: 1fr; grid-template-rows: 200px auto; height: auto; gap: 12px; }
+  .photoGridSecondary { grid-template-rows: 110px 110px; gap: 12px; }
 }
 
 /* ── 05 층별 분양가 ── */
@@ -245,13 +258,21 @@
 .priceFloorLabel { font-size: 15px; font-weight: 700; color: #fff; }
 .priceFloorNote { font-size: 13px; color: #b8b8cc; margin-top: 2px; }
 .priceRangeText { font-size: 28px; font-weight: 800; color: #f3c98b; white-space: nowrap; }
+.priceNoteMobile { display: none; }
 
 @media (max-width: 760px) {
+  .priceGroupsRow { gap: 20px; }
   .priceTypeGroup { flex: 1 1 100%; }
-  .priceFloorCard { padding: 14px 16px; }
+  /* 층 카드를 낱장으로 쌓는 대신, 타입 그룹 자체를 카드(배경/테두리)로 만들고
+     층별 줄은 그 안에서 구분선으로만 나눈다 — 반복되는 보조문구는 섹션 상단에 한 번만. */
+  .priceTypeGroup { background: #14143a; border: 1px solid #2c2c52; border-radius: 10px; overflow: hidden; }
+  .priceTypeTitle { font-size: var(--fs-price-group-title); margin: 14px 14px 4px; }
+  .priceFloorCard { background: transparent; border: none; border-radius: 0; margin-bottom: 0; padding: 10px 14px; border-bottom: 1px solid #2c2c52; }
+  .priceFloorCard:last-child { border-bottom: none; }
   .priceFloorLabel { font-size: var(--fs-price-floor-label); }
-  .priceFloorNote { font-size: var(--fs-price-note); }
+  .priceFloorNote { display: none; }
   .priceRangeText { font-size: var(--fs-price-range); }
+  .priceNoteMobile { display: block; font-size: var(--fs-price-top-note); color: #b8b8cc; margin: 0 0 16px; }
 }
 
 /* ── 06 임대차 현황 ── */
@@ -262,7 +283,7 @@
 .leaseDesc { font-size: 14px; color: #666; line-height: 1.6; margin: 0; }
 
 @media (max-width: 760px) {
-  .leaseCard { flex: 1 1 100%; }
+  .leaseCard { flex: 1 1 100%; padding: 14px; }
 }
 
 /* ── 07 입지·주거 환경 ── */
@@ -281,7 +302,9 @@
 @media (max-width: 760px) {
   .locationGrid { flex-direction: column; }
   .locationImageWrap { min-height: 220px; }
+  .locationList, .locationListFull { gap: 8px; }
   .locationListFull { grid-template-columns: 1fr; }
+  .locationItem { padding: 12px; }
   .locationItemTitle { font-size: var(--fs-location-title); }
   .locationItemDesc { font-size: var(--fs-location-desc); }
 }
@@ -299,7 +322,8 @@
 .faqA { font-size: 14px; color: #666; line-height: 1.75; margin: 0 0 0 36px; padding: 0 0 20px; }
 
 @media (max-width: 760px) {
-  .faqQ { font-size: var(--fs-faq-q); }
+  .faqItem { margin-bottom: 6px; }
+  .faqQ { font-size: var(--fs-faq-q); padding: 12px 0; }
   .faqA { font-size: var(--fs-faq-a); padding-bottom: 16px; }
 }
 
@@ -369,6 +393,7 @@
 
 @media (max-width: 768px) {
   .inquiryCard { padding: 20px; }
+  .inquiryForm { gap: 12px; }
   .inquiryInterestRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .inquiryInterestBtn { padding: 12px 6px; font-size: 14px; white-space: nowrap; min-width: 0; }
   .inquiryRow2 { grid-template-columns: 1fr; }
