@@ -87,11 +87,12 @@ const CORE_ICON_MAP: Record<string, typeof Home> = {
 function SectionHead({ number, eyebrow, title }: { number: number; eyebrow: string; title: string }) {
   return (
     <div className={styles.sectionHead}>
-      <span className={styles.sectionNumber}>{String(number).padStart(2, '0')}</span>
+      <span className={styles.sectionNumber} aria-hidden="true">{String(number).padStart(2, '0')}</span>
       <div className={styles.sectionHeadText}>
         <span className={styles.sectionEyebrow}>{eyebrow}</span>
         <h2 className={styles.sectionTitle}>{title}</h2>
       </div>
+      <span className={styles.sectionHeadLine} aria-hidden="true" />
     </div>
   );
 }
@@ -168,6 +169,37 @@ export default function ProjectLanding({
     faq: hasFaq ? ++n : 0,
   };
 
+  // 배경 교차: beige/white/navy 순환표에서 숨겨진 섹션이 있어도 연속된 두 섹션이
+  // 같은 배경이 되지 않도록 직전에 "보인" 섹션 기준으로 보정한다. 분양가(navy)는 고정.
+  type Bg = 'beige' | 'white' | 'navy';
+  const sectionDefs: { key: keyof typeof num; visible: boolean; canonical: Bg }[] = [
+    { key: 'core', visible: hasCoreItems, canonical: 'beige' },
+    { key: 'overview', visible: hasOverview, canonical: 'white' },
+    { key: 'types', visible: hasTypes, canonical: 'beige' },
+    { key: 'photos', visible: hasPhotos, canonical: 'white' },
+    { key: 'prices', visible: hasPrices, canonical: 'navy' },
+    { key: 'lease', visible: hasLease, canonical: 'beige' },
+    { key: 'location', visible: hasLocation, canonical: 'white' },
+    { key: 'faq', visible: hasFaq, canonical: 'beige' },
+  ];
+  const resolvedBg: Partial<Record<keyof typeof num, Bg>> = {};
+  {
+    let lastBg: Bg | null = null;
+    for (const s of sectionDefs) {
+      if (!s.visible) continue;
+      let bg = s.canonical;
+      if (bg !== 'navy' && bg === lastBg) bg = bg === 'beige' ? 'white' : 'beige';
+      resolvedBg[s.key] = bg;
+      lastBg = bg;
+    }
+  }
+  const bgClass = (bg?: Bg) => (bg === 'navy' ? styles.sectionNavy : bg === 'white' ? styles.sectionWhite : styles.sectionBeige);
+  // 숫자 띠(stats) 바로 다음 "보이는" 섹션의 배경이 navy가 아니면, 히어로-배경 사이 흰 띠 방지용 보정을 적용
+  const firstVisibleKey = sectionDefs.find(s => s.visible)?.key ?? null;
+  const liftFirstSection = statsItems.length > 0 && !!firstVisibleKey && resolvedBg[firstVisibleKey] !== 'navy';
+  const sectionClass = (key: keyof typeof num) =>
+    `${bgClass(resolvedBg[key])}${key === firstVisibleKey && liftFirstSection ? ` ${styles.liftedAfterStats}` : ''}`;
+
   const photoLightboxList = validPhotos.map(p => ({ id: p.id, url: p.image_url, caption: cleanText(p.label) }));
   const openPhoto = (index: number) => setLightbox({ photos: photoLightboxList, index });
 
@@ -179,8 +211,13 @@ export default function ProjectLanding({
       {/* ── 히어로 ── */}
       <section className={styles.heroSection}>
         <div className={styles.heroSplit}>
-          <div className={styles.heroLeft}>
-            {badgeText && <div className={styles.heroBadge}>{badgeText}</div>}
+          <div className={heroImage ? styles.heroLeft : `${styles.heroLeft} ${styles.heroLeftNoImage}`}>
+            {badgeText && (
+              <div className={styles.heroBadge}>
+                <span className={styles.heroBadgeLine} aria-hidden="true" />
+                <span className={styles.heroBadgeText}>{badgeText}</span>
+              </div>
+            )}
             <h1 className={styles.heroTitle}>
               {headline.split('\n').map((line, i, arr) => (
                 <span key={i}>
@@ -235,7 +272,7 @@ export default function ProjectLanding({
 
       {/* ── 01 핵심 정보 ── */}
       {hasCoreItems && (
-        <section className={styles.sectionBeige}>
+        <section className={sectionClass('core')}>
           <div className={styles.wrap}>
             <SectionHead number={num.core} eyebrow="Overview" title="핵심 정보" />
             <div className={styles.coreGrid}>
@@ -244,7 +281,7 @@ export default function ProjectLanding({
                 return (
                   <div key={i} className={styles.coreCard}>
                     <div className={styles.coreIconWrap}>
-                      <Icon size={20} color="#8A5F1B" strokeWidth={1.8} />
+                      <Icon size={24} color="#a8642a" strokeWidth={1.8} />
                     </div>
                     <div>
                       <div className={styles.coreLabel}>{item.label}</div>
@@ -260,11 +297,11 @@ export default function ProjectLanding({
 
       {/* ── 02 단지 개요·사업 정보 ── */}
       {hasOverview && (
-        <section className={styles.sectionWhite}>
+        <section className={sectionClass('overview')}>
           <div className={styles.wrap}>
             <SectionHead number={num.overview} eyebrow="Complex" title="단지 개요·사업 정보" />
             <div className={styles.overviewGrid}>
-              <div>
+              <div className={styles.overviewCol}>
                 {overviewItems.slice(0, Math.ceil(overviewItems.length / 2)).map((o, i) => (
                   <div key={i} className={styles.overviewRow}>
                     <span className={styles.overviewLabel}>{o.label}</span>
@@ -272,7 +309,7 @@ export default function ProjectLanding({
                   </div>
                 ))}
               </div>
-              <div>
+              <div className={styles.overviewCol}>
                 {overviewItems.slice(Math.ceil(overviewItems.length / 2)).map((o, i) => (
                   <div key={i} className={styles.overviewRow}>
                     <span className={styles.overviewLabel}>{o.label}</span>
@@ -287,9 +324,10 @@ export default function ProjectLanding({
 
       {/* ── 03 타입별 평면도 ── */}
       {hasTypes && (
-        <section className={styles.sectionBeige}>
-          <div className={styles.wrapNarrow}>
+        <section className={sectionClass('types')}>
+          <div className={styles.wrap}>
             <SectionHead number={num.types} eyebrow="Floor Plan" title="타입별 평면도" />
+            <div className={styles.typesGrid}>
             {validTypes.map(t => {
               const areaRows = cleanAreaRows(t.area_rows);
               const plans = [
@@ -329,27 +367,28 @@ export default function ProjectLanding({
                       </div>
                     )}
                     {areaRows.length > 0 && (
-                      <table className={styles.areaTable}>
-                        <caption className={styles.srOnly}>{cleanText(t.name)} 면적 구성</caption>
-                        <tbody>
-                          {areaRows.map((row, i) => (
-                            <tr key={i}><th scope="row">{row.label}</th><td>{row.value}</td></tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <div className={styles.areaRows}>
+                        {areaRows.map((row, i) => (
+                          <div key={i} className={styles.areaRow}>
+                            <span className={styles.areaRowLabel}>{row.label}</span>
+                            <span className={styles.areaRowValue}>{row.value}</span>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
               );
             })}
-            <p className={styles.sectionNote}>※ 평면도는 소비자의 이해를 돕기 위한 것으로 실제와 차이가 있을 수 있습니다.</p>
+            </div>
+            <p className={styles.noteCenter}>※ 평면도는 소비자의 이해를 돕기 위한 것으로 실제와 차이가 있을 수 있습니다.</p>
           </div>
         </section>
       )}
 
       {/* ── 04 사진 ── */}
       {hasPhotos && (
-        <section className={styles.sectionWhite}>
+        <section className={sectionClass('photos')}>
           <div className={styles.wrap}>
             <SectionHead number={num.photos} eyebrow="Gallery" title="사진" />
             <div className={styles.photoGrid}>
@@ -383,9 +422,10 @@ export default function ProjectLanding({
 
       {/* ── 05 층별 분양가 ── */}
       {hasPrices && (
-        <section className={styles.sectionNavy}>
+        <section className={sectionClass('prices')}>
           <div className={styles.wrap}>
             <SectionHead number={num.prices} eyebrow="Price" title="층별 분양가" />
+            <div className={styles.priceGroupsRow}>
             {priceGroups.map((g, gi) => (
               <div key={gi} className={styles.priceTypeGroup}>
                 {g.typeName && <h3 className={styles.priceTypeTitle}>{g.typeName}</h3>}
@@ -400,6 +440,7 @@ export default function ProjectLanding({
                 ))}
               </div>
             ))}
+            </div>
             <p className={styles.sectionNote}>※ 층별 대략의 가격대를 안내하는 표기입니다. 금액은 변동될 수 있으며 정확한 분양가는 공급계약서 기준으로 상담 시 안내드립니다.</p>
           </div>
         </section>
@@ -407,7 +448,7 @@ export default function ProjectLanding({
 
       {/* ── 06 임대차 현황 ── */}
       {hasLease && (
-        <section className={styles.sectionBeige}>
+        <section className={sectionClass('lease')}>
           <div className={styles.wrap}>
             <SectionHead number={num.lease} eyebrow="Lease" title="임대차 현황" />
             <div className={styles.leaseGrid}>
@@ -425,7 +466,7 @@ export default function ProjectLanding({
 
       {/* ── 07 입지·주거 환경 ── */}
       {hasLocation && (
-        <section className={styles.sectionWhite}>
+        <section className={sectionClass('location')}>
           <div className={styles.wrap}>
             <SectionHead number={num.location} eyebrow="Location" title="입지·주거 환경" />
             <div className={styles.locationGrid}>
@@ -435,7 +476,7 @@ export default function ProjectLanding({
                   <img src={locationMapUrl} alt="위치도" className={styles.locationImg} />
                 </div>
               )}
-              <div className={styles.locationList}>
+              <div className={locationMapUrl ? styles.locationList : styles.locationListFull}>
                 {locationItems.map((item, i) => (
                   <div key={i} className={styles.locationItem}>
                     {item.tag && (
@@ -457,7 +498,7 @@ export default function ProjectLanding({
 
       {/* ── 08 자주 묻는 질문 ── */}
       {hasFaq && (
-        <section className={styles.sectionBeige}>
+        <section className={sectionClass('faq')}>
           <div className={styles.wrapNarrow}>
             <SectionHead number={num.faq} eyebrow="Faq" title="자주 묻는 질문" />
             {faqItems.map((item, i) => (
@@ -478,6 +519,7 @@ export default function ProjectLanding({
       <section id="inquiry" className={styles.sectionNavy}>
         <div className={styles.wrap} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', alignItems: 'start' }}>
           <div className={styles.contactSection} style={{ textAlign: 'left' }}>
+            <div className={styles.contactGoldLine} style={{ margin: '0 0 20px' }} aria-hidden="true" />
             <h2 className={styles.contactTitle}>분양 문의는 헤르만부동산에 연락하세요</h2>
             <a href={`tel:${ctaPhoneDigits}`} className={styles.contactPhoneBig}>{ctaPhone}</a>
             {ctaHours && <p className={styles.contactHours}>{ctaHours}</p>}
