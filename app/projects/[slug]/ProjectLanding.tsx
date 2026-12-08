@@ -285,7 +285,7 @@ export default function ProjectLanding({
                     <div className={styles.coreIconWrap}>
                       <Icon size={24} color="#a8642a" strokeWidth={1.8} />
                     </div>
-                    <div>
+                    <div className={styles.coreTextWrap}>
                       <div className={styles.coreLabel}>{item.label}</div>
                       <div className={styles.coreValue}>{item.value}</div>
                     </div>
@@ -433,7 +433,7 @@ export default function ProjectLanding({
                 {g.typeName && <h3 className={styles.priceTypeTitle}>{g.typeName}</h3>}
                 {g.rows.map(row => (
                   <div key={row.id} className={styles.priceFloorCard}>
-                    <div>
+                    <div className={styles.priceFloorLeft}>
                       <div className={styles.priceFloorLabel}>{cleanText(row.floor_label) ?? '-'}</div>
                       <div className={styles.priceFloorNote}>정확한 금액은 상담 시 안내</div>
                     </div>
@@ -486,7 +486,7 @@ export default function ProjectLanding({
                         <span className={styles.locationItemTag}>{item.tag}</span>
                       </div>
                     )}
-                    <div>
+                    <div className={styles.locationItemBody}>
                       <h3 className={styles.locationItemTitle}>{item.title}</h3>
                       {item.desc && <p className={styles.locationItemDesc}>{item.desc}</p>}
                     </div>
@@ -519,7 +519,7 @@ export default function ProjectLanding({
 
       {/* ── 문의 ── */}
       <section id="inquiry" className={styles.sectionNavy}>
-        <div className={styles.wrap} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px', alignItems: 'start' }}>
+        <div className={`${styles.wrap} ${styles.contactGrid}`}>
           <div className={styles.contactSection} style={{ textAlign: 'left' }}>
             <div className={styles.contactGoldLine} style={{ margin: '0 0 20px' }} aria-hidden="true" />
             <h2 className={styles.contactTitle}>분양 문의는 헤르만부동산에 연락하세요</h2>

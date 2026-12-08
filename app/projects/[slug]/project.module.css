@@ -124,8 +124,11 @@
 .coreLabel { font-size: 13px; color: #666; }
 .coreValue { font-size: 17px; font-weight: 800; color: #1a1a1a; margin-top: 2px; }
 
+.coreTextWrap { min-width: 0; }
+
 @media (max-width: 760px) {
-  .coreCard { flex: 1 1 100%; }
+  .coreCard { flex: 1 1 100%; padding: 18px; }
+  .coreValue { font-size: 15px; line-height: 1.45; word-break: keep-all; }
 }
 
 /* ── 02 단지 개요 ── */
@@ -138,8 +141,10 @@
 .overviewValue { font-size: 16px; font-weight: 800; color: #1a1a1a; text-align: right; }
 
 @media (max-width: 760px) {
-  .overviewGrid { flex-direction: column; }
+  .overviewGrid { flex-direction: column; gap: 12px; }
   .overviewRow { padding: 14px 16px; }
+  .overviewLabel { width: 78px; }
+  .overviewValue { font-size: 14px; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 /* ── 03 타입별 평면도 ── */
@@ -161,7 +166,7 @@
 .areaRow:nth-child(odd) { background: #f6f0e6; }
 .areaRow:nth-child(even) { background: #fff; }
 .areaRowLabel { color: #666; }
-.areaRowValue { font-weight: 800; color: #1a1a1a; }
+.areaRowValue { font-weight: 800; color: #1a1a1a; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
   .typeCard { flex: 1 1 100%; }
@@ -186,6 +191,7 @@
 .priceTypeGroup { flex: 1 1 320px; }
 .priceTypeTitle { font-size: 20px; font-weight: 800; color: #e8b072; margin: 0 0 14px; }
 .priceFloorCard { display: flex; align-items: center; justify-content: space-between; background: #14143a; border: 1px solid #2c2c52; border-radius: 10px; padding: 18px 22px; margin-bottom: 12px; gap: 16px; flex-wrap: wrap; }
+.priceFloorLeft { min-width: 0; }
 .priceFloorLabel { font-size: 15px; font-weight: 700; color: #fff; }
 .priceFloorNote { font-size: 13px; color: #b8b8cc; margin-top: 2px; }
 .priceRangeText { font-size: 28px; font-weight: 800; color: #f3c98b; white-space: nowrap; }
@@ -216,6 +222,7 @@
 .locationItem { display: flex; gap: 16px; border: 1px solid #e5d9c6; border-radius: 12px; padding: 20px; }
 .locationItemTagWrap { flex-shrink: 0; }
 .locationItemTag { width: 40px; height: 40px; border-radius: 50%; background: #f6ece0; color: #8a5f1b; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.locationItemBody { min-width: 0; }
 .locationItemTitle { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: #1a1a1a; }
 .locationItemDesc { font-size: 14px; color: #666; margin: 0; line-height: 1.7; }
 
@@ -242,6 +249,7 @@
 }
 
 /* ── 문의 ── */
+.contactGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .contactSection { text-align: center; }
 .contactGoldLine { width: 48px; height: 2px; background: #c9984f; margin: 0 auto 20px; }
 .contactTitle { font-size: 24px; font-weight: 800; margin: 0 0 24px; }
@@ -249,6 +257,12 @@
 .contactHours { font-size: 14px; color: #9a9ab0; margin-bottom: 28px; }
 .contactBtns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
 .contactDisclaimer { font-size: 12px; color: #6f6f85; max-width: 640px; margin: 0 auto; line-height: 1.7; }
+
+@media (max-width: 768px) {
+  .contactGrid { grid-template-columns: 1fr; gap: 28px; }
+  .contactTitle { font-size: 22px; }
+  .contactPhoneBig { font-size: clamp(26px, 8vw, 40px); white-space: nowrap; }
+}
 
 /* ── 모바일 하단 고정 바 ── */
 .mobileBar { display: none; }
@@ -261,7 +275,7 @@
   .mobileBarBtn { flex: 1; text-align: center; padding: 13px 0; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; }
   .mobileBarCall { background: #a8642a; color: #fff; }
   .mobileBarInquiry { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-  .mobileBarSpacer { height: 70px; }
+  .mobileBarSpacer { height: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ── 문의 폼 ── */
@@ -287,6 +301,16 @@
 .inquirySubmittedIcon { font-size: 36px; margin-bottom: 12px; }
 .inquirySubmittedTitle { font-size: 17px; font-weight: 800; color: #fff; margin: 0 0 6px; }
 .inquirySubmittedDesc { font-size: 13px; color: #9a9ab0; margin: 0; }
+
+@media (max-width: 768px) {
+  .inquiryCard { padding: 20px; }
+  .inquiryInterestRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .inquiryInterestBtn { padding: 12px 6px; font-size: 14px; white-space: nowrap; min-width: 0; }
+  .inquiryRow2 { grid-template-columns: 1fr; }
+  .inquiryRow2 > * { min-width: 0; }
+  .inquiryTextarea { min-height: 110px; }
+  .inquiryAgree { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+}
 
 /* ── 라이트박스 ── */
 .lightbox { position: fixed; inset: 0; background: rgba(5,5,16,0.92); z-index: 200; display: flex; align-items: center; justify-content: center; }
