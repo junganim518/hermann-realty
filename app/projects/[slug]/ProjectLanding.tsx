@@ -254,17 +254,19 @@ export default function ProjectLanding({
       {/* ── 숫자 띠 ── */}
       {statsItems.length > 0 && (
         <div className={styles.statsBandWrap}>
-          <div className={`${styles.wrap} ${styles.statsBand}`}>
-            <div className={styles.statsGrid}>
-              {statsItems.map((s, i) => (
-                <div key={i} className={styles.statItem}>
-                  <div className={styles.statValueRow}>
-                    <span className={styles.statValue}><CountUpValue value={s.value} /></span>
-                    {s.unit && <span className={styles.statUnit}>{s.unit}</span>}
+          <div className={styles.wrap}>
+            <div className={styles.statsBand}>
+              <div className={styles.statsGrid}>
+                {statsItems.map((s, i) => (
+                  <div key={i} className={styles.statItem}>
+                    <div className={styles.statValueRow}>
+                      <span className={styles.statValue}><CountUpValue value={s.value} /></span>
+                      {s.unit && <span className={styles.statUnit}>{s.unit}</span>}
+                    </div>
+                    {s.label && <div className={styles.statLabel}>{s.label}</div>}
                   </div>
-                  {s.label && <div className={styles.statLabel}>{s.label}</div>}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
