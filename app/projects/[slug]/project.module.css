@@ -9,6 +9,38 @@
   background: #fff;
 }
 
+/* 모바일 글자 크기 — 전부 이 블록의 변수로만 관리 (조정은 여기 숫자만 바꾸면 됨) */
+@media (max-width: 768px) {
+  .root {
+    --fs-hero-title: clamp(26px, 7.4vw, 30px);
+    --fs-hero-desc: 14px;
+    --fs-chip: 12px;
+    --fs-badge: 12px;
+    --fs-stat-value: clamp(20px, 6vw, 24px);
+    --fs-stat-unit: 12px;
+    --fs-stat-label: 11px;
+    --fs-h2: clamp(20px, 5.6vw, 22px);
+    --fs-section-num: clamp(36px, 10vw, 42px);
+    --fs-eyebrow: 10px;
+    --fs-core-label: 11px;
+    --fs-core-value: 14px;
+    --fs-overview-label: 12px;
+    --fs-overview-value: 13px;
+    --fs-type-name: 16px;
+    --fs-area-label: 12px;
+    --fs-area-value: 12px;
+    --fs-price-floor-label: 13px;
+    --fs-price-note: 10px;
+    --fs-price-range: clamp(16px, 4.6vw, 18px);
+    --fs-location-title: 14px;
+    --fs-location-desc: 12px;
+    --fs-faq-q: 13px;
+    --fs-faq-a: 12px;
+    --fs-contact-title: clamp(18px, 5.2vw, 20px);
+    --fs-contact-phone: clamp(24px, 7vw, 30px);
+  }
+}
+
 .wrap {
   max-width: 1120px;
   margin: 0 auto;
@@ -55,8 +87,9 @@
 
 @media (max-width: 760px) {
   .sectionHead { gap: 12px; margin-bottom: 26px; }
-  .sectionNumber { font-size: 48px; }
-  .sectionTitle { font-size: 24px; }
+  .sectionNumber { font-size: var(--fs-section-num); }
+  .sectionEyebrow { font-size: var(--fs-eyebrow); }
+  .sectionTitle { font-size: var(--fs-h2); }
   .sectionHeadLine { display: none; }
 }
 
@@ -85,8 +118,10 @@
 @media (max-width: 760px) {
   .heroSection { padding: 44px 20px 96px; }
   .heroSplit { grid-template-columns: 1fr; gap: 28px; }
-  .heroTitle { font-size: 34px; }
-  .heroSubtitle { font-size: 15px; }
+  .heroTitle { font-size: var(--fs-hero-title); line-height: 1.25; }
+  .heroSubtitle { font-size: var(--fs-hero-desc); line-height: 1.65; }
+  .heroChip { font-size: var(--fs-chip); }
+  .heroBadgeText { font-size: var(--fs-badge); }
   .heroRight { padding: 0 14px 0 0; }
 }
 
@@ -114,7 +149,9 @@
   .statItem { padding: 18px 8px; border-left: none; }
   .statItem:nth-child(2n) { border-left: 1px solid #ece5d8; }
   .statItem:nth-child(n+3) { border-top: 1px solid #ece5d8; }
-  .statValue { font-size: 28px; }
+  .statValue { font-size: var(--fs-stat-value); }
+  .statUnit { font-size: var(--fs-stat-unit); }
+  .statLabel { font-size: var(--fs-stat-label); }
 }
 
 /* ── 01 핵심 정보 ── */
@@ -128,7 +165,8 @@
 
 @media (max-width: 760px) {
   .coreCard { flex: 1 1 100%; padding: 18px; }
-  .coreValue { font-size: 15px; line-height: 1.45; word-break: keep-all; }
+  .coreLabel { font-size: var(--fs-core-label); }
+  .coreValue { font-size: var(--fs-core-value); line-height: 1.45; word-break: keep-all; }
 }
 
 /* ── 02 단지 개요 ── */
@@ -142,9 +180,13 @@
 
 @media (max-width: 760px) {
   .overviewGrid { flex-direction: column; gap: 12px; }
+  /* flex: 1 1 480px 의 480px 기준(flex-basis)이 column 방향에선 "세로 높이" 기준이 되어
+     내용이 짧은 칸도 480px 높이로 늘어나 빈 공간이 생기고, 그 아래 둘째 칸이 멀리 밀려
+     "안 보이는" 것처럼 보였다 — 모바일에서는 내용 높이만큼만 차지하도록 되돌린다. */
+  .overviewCol { flex: 1 1 auto; }
   .overviewRow { padding: 14px 16px; }
-  .overviewLabel { width: 78px; }
-  .overviewValue { font-size: 14px; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .overviewLabel { width: 78px; font-size: var(--fs-overview-label); }
+  .overviewValue { font-size: var(--fs-overview-value); min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 /* ── 03 타입별 평면도 ── */
@@ -171,6 +213,9 @@
 @media (max-width: 760px) {
   .typeCard { flex: 1 1 100%; }
   .planImagesRow { grid-template-columns: 1fr; }
+  .typeName { font-size: var(--fs-type-name); }
+  .areaRowLabel { font-size: var(--fs-area-label); }
+  .areaRowValue { font-size: var(--fs-area-value); }
 }
 
 /* ── 04 사진 ── */
@@ -199,7 +244,9 @@
 @media (max-width: 760px) {
   .priceTypeGroup { flex: 1 1 100%; }
   .priceFloorCard { padding: 14px 16px; }
-  .priceRangeText { font-size: 20px; }
+  .priceFloorLabel { font-size: var(--fs-price-floor-label); }
+  .priceFloorNote { font-size: var(--fs-price-note); }
+  .priceRangeText { font-size: var(--fs-price-range); }
 }
 
 /* ── 06 임대차 현황 ── */
@@ -230,6 +277,8 @@
   .locationGrid { flex-direction: column; }
   .locationImageWrap { min-height: 220px; }
   .locationListFull { grid-template-columns: 1fr; }
+  .locationItemTitle { font-size: var(--fs-location-title); }
+  .locationItemDesc { font-size: var(--fs-location-desc); }
 }
 
 /* ── 08 FAQ ── */
@@ -245,7 +294,8 @@
 .faqA { font-size: 14px; color: #666; line-height: 1.75; margin: 0 0 0 36px; padding: 0 0 20px; }
 
 @media (max-width: 760px) {
-  .faqA { padding-bottom: 16px; }
+  .faqQ { font-size: var(--fs-faq-q); }
+  .faqA { font-size: var(--fs-faq-a); padding-bottom: 16px; }
 }
 
 /* ── 문의 ── */
@@ -260,22 +310,28 @@
 
 @media (max-width: 768px) {
   .contactGrid { grid-template-columns: 1fr; gap: 28px; }
-  .contactTitle { font-size: 22px; }
-  .contactPhoneBig { font-size: clamp(26px, 8vw, 40px); white-space: nowrap; }
+  .contactTitle { font-size: var(--fs-contact-title); }
+  .contactPhoneBig { font-size: var(--fs-contact-phone); white-space: nowrap; }
 }
 
-/* ── 모바일 하단 고정 바 ── */
+/* ── 모바일 하단 고정 바 ──
+   사이트 공통 하단 탭 메뉴(Header.tsx, 높이 64px + 자체 safe-area 패딩, z-index 9999)가
+   모든 페이지에 항상 떠 있어, 이 바를 화면 맨 아래(bottom:0)에 두면 탭 메뉴 밑에 깔려 가려진다.
+   탭 메뉴 높이만큼 올려 그 "위"에 쌓는다(다른 상세 페이지의 detail-aside가 쓰는 것과 같은 방식). */
 .mobileBar { display: none; }
 @media (max-width: 760px) {
   .mobileBar {
-    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-    background: #0a0a1e; padding: 10px 16px env(safe-area-inset-bottom, 10px); gap: 10px;
+    display: flex; position: fixed; left: 0; right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+    background: #0a0a1e; padding: 10px 16px; gap: 10px;
     box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
   }
   .mobileBarBtn { flex: 1; text-align: center; padding: 13px 0; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; }
   .mobileBarCall { background: #a8642a; color: #fff; }
   .mobileBarInquiry { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-  .mobileBarSpacer { height: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  /* 이 바 자신의 높이만큼만 추가로 띄우면 된다 — 공통 탭 메뉴의 64px 몫은
+     사이트 전역에서 body에 이미 padding-bottom:64px로 반영되어 있다. */
+  .mobileBarSpacer { height: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ── 문의 폼 ── */
