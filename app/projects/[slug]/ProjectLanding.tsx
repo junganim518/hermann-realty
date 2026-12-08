@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Phone, Home, Ruler, Tag, CalendarCheck, Settings2, Car, Bath, Receipt, FileCheck, MapPin, Building2,
 } from 'lucide-react';
@@ -115,6 +116,10 @@ export default function ProjectLanding({
   prices: SitePrice[];
 }) {
   const [lightbox, setLightbox] = useState<LightboxState>(null);
+  // 하단 고정 바 여백(spacer)을 body 맨 끝(사이트 푸터 아래)에 포털로 붙인다 —
+  // 본문(문의 영역) 안에 두면 푸터 바로 위에 불필요한 흰 공간이 생기기 때문.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const name = cleanText(data.name) ?? '분양 안내';
   const badgeText = cleanText(data.badge_text);
@@ -543,11 +548,11 @@ export default function ProjectLanding({
       </section>
 
       {/* ── 모바일 하단 고정 바 ── */}
-      <div className={styles.mobileBarSpacer} />
       <div className={styles.mobileBar}>
         <a href={`tel:${ctaPhoneDigits}`} className={`${styles.mobileBarBtn} ${styles.mobileBarCall}`}>전화 상담</a>
         <a href="#inquiry" className={`${styles.mobileBarBtn} ${styles.mobileBarInquiry}`}>문의하기</a>
       </div>
+      {mounted && createPortal(<div className={styles.mobileBarSpacer} />, document.body)}
 
       <Lightbox
         state={lightbox}

@@ -16,9 +16,9 @@
     --fs-hero-desc: 14px;
     --fs-chip: 12px;
     --fs-badge: 12px;
-    --fs-stat-value: clamp(20px, 6vw, 24px);
-    --fs-stat-unit: 12px;
-    --fs-stat-label: 11px;
+    --fs-stat-value: clamp(18px, 5.4vw, 22px);
+    --fs-stat-unit: 11px;
+    --fs-stat-label: 10px;
     --fs-h2: clamp(20px, 5.6vw, 22px);
     --fs-section-num: clamp(36px, 10vw, 42px);
     --fs-eyebrow: 10px;
@@ -116,12 +116,16 @@
 .heroImg { position: relative; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 4px; z-index: 1; }
 
 @media (max-width: 760px) {
-  .heroSection { padding: 44px 20px 96px; }
+  .heroSection { padding: 28px 20px 96px; }
   .heroSplit { grid-template-columns: 1fr; gap: 28px; }
   .heroTitle { font-size: var(--fs-hero-title); line-height: 1.25; }
-  .heroSubtitle { font-size: var(--fs-hero-desc); line-height: 1.65; }
+  .heroSubtitle { font-size: var(--fs-hero-desc); line-height: 1.65; margin-bottom: 14px; }
   .heroChip { font-size: var(--fs-chip); }
   .heroBadgeText { font-size: var(--fs-badge); }
+  .heroChipsRow { margin-bottom: 16px; }
+  /* 하단 고정 바(전화 상담/문의하기)와 중복되므로 모바일에선 숨김 — .ctaGroup은
+     문의 영역의 "전화 상담" 버튼과 공유하는 클래스라 거기서도 함께 숨겨진다(의도됨). */
+  .ctaGroup { display: none; }
   .heroRight { padding: 0 14px 0 0; }
 }
 
@@ -145,13 +149,15 @@
 
 @media (max-width: 760px) {
   .statsBand { margin-top: -64px; }
-  .statsGrid { grid-template-columns: repeat(2, 1fr); }
-  .statItem { padding: 18px 8px; border-left: none; }
-  .statItem:nth-child(2n) { border-left: 1px solid #ece5d8; }
-  .statItem:nth-child(n+3) { border-top: 1px solid #ece5d8; }
+  /* grid auto-fit는 전체 그리드에 열 개수를 한 번만 고정하므로, 줄바꿈된 마지막 줄의
+     칸이 모자라면 비어 보인다 — flex-wrap은 각 줄 안에서 따로 꽉 채우므로 4개든
+     5개 이상이든(2줄로 넘어가도) 줄마다 폭을 꽉 채운다. */
+  .statsGrid { display: flex; flex-wrap: wrap; }
+  .statItem { flex: 1 1 72px; min-width: 72px; padding: 12px 4px; border-left: 1px solid #ece5d8; }
+  .statItem:first-child { border-left: none; }
   .statValue { font-size: var(--fs-stat-value); }
   .statUnit { font-size: var(--fs-stat-unit); }
-  .statLabel { font-size: var(--fs-stat-label); }
+  .statLabel { font-size: var(--fs-stat-label); word-break: keep-all; }
 }
 
 /* ── 01 핵심 정보 ── */
@@ -179,11 +185,10 @@
 .overviewValue { font-size: 16px; font-weight: 800; color: #1a1a1a; text-align: right; }
 
 @media (max-width: 760px) {
-  .overviewGrid { flex-direction: column; gap: 12px; }
-  /* flex: 1 1 480px 의 480px 기준(flex-basis)이 column 방향에선 "세로 높이" 기준이 되어
-     내용이 짧은 칸도 480px 높이로 늘어나 빈 공간이 생기고, 그 아래 둘째 칸이 멀리 밀려
-     "안 보이는" 것처럼 보였다 — 모바일에서는 내용 높이만큼만 차지하도록 되돌린다. */
-  .overviewCol { flex: 1 1 auto; }
+  /* flex(align-items:flex-start 상속)로 세로 배치하면 각 칸이 내용 기준 너비로만
+     줄어들어 두 칸 너비가 서로 달라진다 — grid 1열로 바꿔 항상 100% 너비로 고정한다. */
+  .overviewGrid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .overviewCol { width: 100%; box-sizing: border-box; }
   .overviewRow { padding: 14px 16px; }
   .overviewLabel { width: 78px; font-size: var(--fs-overview-label); }
   .overviewValue { font-size: var(--fs-overview-value); min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
@@ -323,15 +328,19 @@
   .mobileBar {
     display: flex; position: fixed; left: 0; right: 0;
     bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 40;
-    background: #0a0a1e; padding: 10px 16px; gap: 10px;
+    background: #0a0a1e; padding: 8px 12px; gap: 8px;
     box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
   }
-  .mobileBarBtn { flex: 1; text-align: center; padding: 13px 0; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  /* padding 8+8 + line-height 44 = 60px, 요청한 "약 60px 이하" */
+  .mobileBarBtn { flex: 1; text-align: center; padding: 0; line-height: 44px; border-radius: 6px; font-size: 14px; font-weight: 700; text-decoration: none; }
   .mobileBarCall { background: #a8642a; color: #fff; }
   .mobileBarInquiry { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-  /* 이 바 자신의 높이만큼만 추가로 띄우면 된다 — 공통 탭 메뉴의 64px 몫은
-     사이트 전역에서 body에 이미 padding-bottom:64px로 반영되어 있다. */
-  .mobileBarSpacer { height: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  /* 이 바 자신의 높이(60px)만큼만 추가로 띄우면 된다 — 공통 탭 메뉴의 64px 몫은
+     사이트 전역에서 body에 이미 padding-bottom:64px로 반영되어 있다.
+     이 spacer는 더 이상 본문(문의 영역)과 푸터 사이에 끼워두지 않고, 포털로 body 맨 끝
+     (푸터 아래)에 렌더링한다 — 문의 영역 바로 아래에 푸터가 붙게 하면서도, 맨 끝까지
+     스크롤했을 때 고정 바가 푸터 하단 내용을 가리지 않도록 그 분량의 여백은 유지한다. */
+  .mobileBarSpacer { height: calc(60px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ── 문의 폼 ── */
