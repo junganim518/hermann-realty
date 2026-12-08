@@ -1,0 +1,249 @@
+/* 범용 현장 분양 페이지(/projects/[slug]) — 네이비/골드 톤.
+   컨테이너: 데스크톱 1120px / 모바일 기준 390px. 색상: 네이비 #0a0a1e, 포인트(주황) #a8642a,
+   연금색 #e8b072/#c9984f/#f3c98b, 베이지 #f6f0e6, 본문 #1a1a1a, 보조 #666, 구분선 #e0d3bb,
+   밝은 배경 영문 라벨 #8a5f1b. */
+
+.root {
+  font-family: 'Noto Sans KR', sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.wrapNarrow {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.sectionBeige { background: #f6f0e6; padding: 64px 0; }
+.sectionWhite { background: #fff; padding: 64px 0; }
+.sectionNavy { background: #0a0a1e; padding: 64px 0; color: #fff; }
+
+@media (max-width: 760px) {
+  .sectionBeige, .sectionWhite, .sectionNavy { padding: 44px 0; }
+}
+
+/* ── 섹션 제목 ── */
+.sectionHead { display: flex; align-items: baseline; gap: 14px; margin-bottom: 32px; }
+.sectionNumber { font-size: 44px; font-weight: 800; color: #e6d9c0; line-height: 1; }
+.sectionNavy .sectionNumber { color: #2a2a4c; }
+.sectionHeadText { display: flex; flex-direction: column; gap: 4px; }
+.sectionEyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #8a5f1b; text-transform: uppercase; }
+.sectionNavy .sectionEyebrow { color: #c9984f; }
+.sectionTitle { font-size: 26px; font-weight: 800; margin: 0; color: #1a1a1a; }
+.sectionNavy .sectionTitle { color: #fff; }
+.sectionNote { font-size: 13px; color: #888; margin-top: 20px; line-height: 1.6; }
+.sectionNavy .sectionNote { color: #9a9ab0; }
+
+@media (max-width: 760px) {
+  .sectionNumber { font-size: 34px; }
+  .sectionTitle { font-size: 21px; }
+}
+
+/* ── 히어로 ── */
+.heroSection { background: #0a0a1e; padding: 72px 0 0; color: #fff; overflow: hidden; }
+.heroSplit { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.heroLeft { padding-bottom: 60px; }
+.heroBadge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #e8b072; border: 1px solid rgba(232,176,114,0.4); border-radius: 999px; padding: 6px 14px; margin-bottom: 20px; }
+.heroTitle { font-size: 56px; font-weight: 800; line-height: 1.2; margin: 0 0 18px; }
+.heroHighlight { color: #e8b072; }
+.heroSubtitle { font-size: 17px; color: #c7c7d6; line-height: 1.6; margin: 0 0 24px; }
+.heroChipsRow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.heroChip { font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 6px 14px; color: #f3c98b; }
+.ctaGroup { display: flex; gap: 12px; flex-wrap: wrap; }
+.ctaBtn { display: inline-flex; align-items: center; gap: 8px; background: #a8642a; color: #fff; font-weight: 700; font-size: 15px; border-radius: 10px; padding: 14px 24px; text-decoration: none; }
+.ctaOutline { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #fff; font-weight: 700; font-size: 15px; border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; padding: 14px 24px; text-decoration: none; }
+
+.heroRight { position: relative; padding: 0 18px 60px 0; }
+.heroImageFrame { position: relative; }
+.heroImageFrame::after { content: ''; position: absolute; inset: 18px -18px -18px 18px; border: 2px solid #e8b072; border-radius: 4px; z-index: 0; }
+.heroImg { position: relative; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 4px; z-index: 1; }
+
+@media (max-width: 760px) {
+  .heroSection { padding: 44px 0 0; }
+  .heroSplit { grid-template-columns: 1fr; gap: 28px; }
+  .heroLeft { padding-bottom: 32px; }
+  .heroTitle { font-size: 32px; }
+  .heroSubtitle { font-size: 15px; }
+  .heroRight { padding: 0 14px 44px 0; }
+}
+
+/* ── 숫자 띠 ── */
+.statsBandWrap { position: relative; }
+.statsBand { position: relative; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(10,10,30,0.12); margin: -68px auto 0; max-width: 1040px; }
+.statsGrid { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.statItem { text-align: center; padding: 28px 12px; border-left: 1px solid #eee; }
+.statItem:first-child { border-left: none; }
+.statValueRow { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.statValue { font-size: 36px; font-weight: 800; color: #1a1a1a; }
+.statUnit { font-size: 16px; font-weight: 700; color: #a8642a; }
+.statLabel { font-size: 13px; color: #666; margin-top: 6px; }
+
+@media (max-width: 760px) {
+  .statsBand { margin-top: -64px; border-radius: 12px; }
+  .statsGrid { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+  .statItem { border-left: none; border-bottom: 1px solid #eee; padding: 18px 8px; }
+  .statValue { font-size: 28px; }
+}
+
+/* ── 01 핵심 정보 ── */
+.coreGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.coreCard { background: #fff; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.coreIconWrap { width: 44px; height: 44px; border-radius: 50%; background: #f6f0e6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.coreLabel { font-size: 12px; color: #999; }
+.coreValue { font-size: 15px; font-weight: 700; color: #1a1a1a; margin-top: 2px; }
+
+@media (max-width: 760px) {
+  .coreGrid { grid-template-columns: 1fr; }
+}
+
+/* ── 02 단지 개요 ── */
+.overviewGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.overviewRow { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e0d3bb; }
+.overviewLabel { font-size: 14px; color: #666; flex-shrink: 0; }
+.overviewValue { font-size: 14px; font-weight: 700; color: #1a1a1a; text-align: right; }
+
+@media (max-width: 760px) {
+  .overviewGrid { grid-template-columns: 1fr; }
+}
+
+/* ── 03 타입별 평면도 ── */
+.typeCard { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.typeHeader { background: #0a0a1e; color: #fff; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.typeName { font-size: 17px; font-weight: 800; }
+.typeCountBadge { font-size: 12px; font-weight: 700; border: 1px solid #e8b072; color: #e8b072; border-radius: 999px; padding: 4px 12px; }
+.typeBody { padding: 22px; }
+.planImagesRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.planImageWrap { position: relative; border-radius: 8px; overflow: hidden; background: #f3f3f3; cursor: pointer; border: none; padding: 0; display: block; width: 100%; }
+.planImg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.planImgSoldOut { filter: grayscale(1); }
+.planCaption { font-size: 12px; color: #888; margin-top: 6px; text-align: center; }
+.soldOutStamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-8deg); color: #c0392b; font-size: 18px; font-weight: 800; border: 3px solid #c0392b; border-radius: 8px; padding: 4px 14px; background: rgba(255,255,255,0.75); }
+.imageCutBadge { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+.areaTable { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.areaTable tr { border-bottom: 1px solid #eee; }
+.areaTable th, .areaTable td { text-align: left; padding: 8px 4px; font-size: 13px; font-weight: 400; color: #666; }
+.areaTable td { font-weight: 700; color: #1a1a1a; text-align: right; }
+
+@media (max-width: 760px) {
+  .planImagesRow { grid-template-columns: 1fr; }
+}
+
+/* ── 04 사진 ── */
+.photoGrid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.photoGridSecondary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.photoTile { position: relative; border-radius: 10px; overflow: hidden; background: #f3f3f3; cursor: pointer; border: none; padding: 0; display: block; width: 100%; height: 100%; }
+.photoImg { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.photoLabel { position: absolute; left: 10px; bottom: 10px; background: rgba(10,10,30,0.72); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
+.photoMoreOverlay { position: absolute; inset: 0; background: rgba(10,10,30,0.6); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .photoGrid { grid-template-columns: 1fr; }
+}
+
+/* ── 05 층별 분양가 ── */
+.priceTypeGroup { margin-bottom: 36px; }
+.priceTypeTitle { font-size: 18px; font-weight: 800; color: #e8b072; margin: 0 0 14px; }
+.priceFloorCard { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; gap: 16px; flex-wrap: wrap; }
+.priceFloorLabel { font-size: 15px; font-weight: 700; color: #fff; }
+.priceFloorNote { font-size: 12px; color: #9a9ab0; margin-top: 2px; }
+.priceRangeText { font-size: 20px; font-weight: 800; color: #e8b072; white-space: nowrap; }
+
+/* ── 06 임대차 현황 ── */
+.leaseGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.leaseCard { background: #fff; border-radius: 12px; padding: 24px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.leaseNumber { width: 32px; height: 32px; border-radius: 50%; background: #0a0a1e; color: #e8b072; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.leaseTitle { font-size: 16px; font-weight: 800; margin: 0 0 8px; color: #1a1a1a; }
+.leaseDesc { font-size: 13px; color: #666; line-height: 1.6; margin: 0; }
+
+@media (max-width: 760px) {
+  .leaseGrid { grid-template-columns: 1fr; }
+}
+
+/* ── 07 입지·주거 환경 ── */
+.locationGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.locationImageWrap { border-radius: 12px; overflow: hidden; background: #f3f3f3; }
+.locationImg { width: 100%; display: block; }
+.locationList { display: flex; flex-direction: column; gap: 16px; }
+.locationItem { display: flex; gap: 14px; }
+.locationItemTagWrap { flex-shrink: 0; }
+.locationItemTag { display: inline-block; font-size: 11px; font-weight: 700; color: #8a5f1b; background: #f6f0e6; border-radius: 6px; padding: 4px 8px; }
+.locationItemTitle { font-size: 15px; font-weight: 700; margin: 0 0 4px; color: #1a1a1a; }
+.locationItemDesc { font-size: 13px; color: #666; margin: 0; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .locationGrid { grid-template-columns: 1fr; }
+}
+
+/* ── 08 FAQ ── */
+.faqItem { border-bottom: 1px solid #e0d3bb; padding: 18px 0; }
+.faqQ { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 700; color: #1a1a1a; }
+.faqQ::-webkit-details-marker { display: none; }
+.faqBadge { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #a8642a; color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.faqToggle { margin-left: auto; font-size: 18px; color: #999; }
+.faqA { font-size: 14px; color: #666; line-height: 1.7; margin: 12px 0 0 36px; }
+
+/* ── 문의 ── */
+.contactSection { text-align: center; }
+.contactTitle { font-size: 24px; font-weight: 800; margin: 0 0 24px; }
+.contactPhoneBig { font-size: 38px; font-weight: 800; color: #e8b072; text-decoration: none; display: block; margin-bottom: 8px; }
+.contactHours { font-size: 14px; color: #9a9ab0; margin-bottom: 28px; }
+.contactBtns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+.contactDisclaimer { font-size: 12px; color: #6f6f85; max-width: 640px; margin: 0 auto; line-height: 1.7; }
+
+/* ── 모바일 하단 고정 바 ── */
+.mobileBar { display: none; }
+@media (max-width: 760px) {
+  .mobileBar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: #0a0a1e; padding: 10px 16px env(safe-area-inset-bottom, 10px); gap: 10px;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+  }
+  .mobileBarBtn { flex: 1; text-align: center; padding: 13px 0; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .mobileBarCall { background: #a8642a; color: #fff; }
+  .mobileBarInquiry { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+  .mobileBarSpacer { height: 70px; }
+}
+
+/* ── 문의 폼 ── */
+.inquiryCard { background: #12122a; border-radius: 16px; padding: 28px; text-align: left; }
+.inquiryCardTitle { font-size: 17px; font-weight: 800; color: #fff; margin: 0 0 18px; }
+.inquiryForm { display: flex; flex-direction: column; gap: 16px; }
+.inquiryLabel { display: block; font-size: 13px; font-weight: 600; color: #c7c7d6; margin-bottom: 8px; }
+.inquiryInterestRow { display: flex; gap: 8px; }
+.inquiryInterestBtn { flex: 1; height: 44px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #c7c7d6; }
+.inquiryInterestBtnActive { border-color: #e8b072; background: rgba(232,176,114,0.12); color: #e8b072; }
+.inquiryRow2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inquiryInput, .inquiryTextarea {
+  width: 100%; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 0 14px; height: 44px;
+  font-size: 14px; outline: none; background: rgba(255,255,255,0.04); color: #fff; box-sizing: border-box;
+}
+.inquiryTextarea { height: auto; padding: 12px 14px; resize: vertical; }
+.inquiryInput::placeholder, .inquiryTextarea::placeholder { color: #666; }
+.inquiryInput:focus, .inquiryTextarea:focus { border-color: #e8b072; }
+.inquiryAgree { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; color: #9a9ab0; }
+.inquirySubmitBtn { height: 48px; background: #a8642a; color: #fff; font-weight: 800; font-size: 15px; border: none; border-radius: 8px; cursor: pointer; }
+.inquirySubmitBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+.inquirySubmitted { text-align: center; padding: 36px 10px; }
+.inquirySubmittedIcon { font-size: 36px; margin-bottom: 12px; }
+.inquirySubmittedTitle { font-size: 17px; font-weight: 800; color: #fff; margin: 0 0 6px; }
+.inquirySubmittedDesc { font-size: 13px; color: #9a9ab0; margin: 0; }
+
+/* ── 라이트박스 ── */
+.lightbox { position: fixed; inset: 0; background: rgba(5,5,16,0.92); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.lightboxClose { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: #fff; border: none; font-size: 18px; cursor: pointer; }
+.lightboxCounter { position: absolute; top: 20px; left: 20px; color: #fff; font-size: 13px; opacity: 0.8; }
+.lightboxBody { max-width: 90vw; max-height: 86vh; display: flex; flex-direction: column; align-items: center; }
+.lightboxImg { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 4px; }
+.lightboxCaption { color: #fff; margin-top: 12px; font-size: 14px; opacity: 0.85; }
+.lightboxArrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.1); color: #fff; border: none; font-size: 26px; cursor: pointer; }
+.lightboxArrowLeft { left: 16px; }
+.lightboxArrowRight { right: 16px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }

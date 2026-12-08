@@ -98,6 +98,14 @@ lib/
 - `lib/indexnow.ts`(서버 전용): 네이버(`searchadvisor.naver.com/indexnow`, 자체 공식 문서 미확인·형식은 표준과 동일하게 미검증 상태로 사용) + 공용(`api.indexnow.org/indexnow`, 공식 문서로 검증됨) 두 엔드포인트에 `{host, key, keyLocation, urlList}` POST. 키 파일은 `public/8yp0adFTophcGAde21Q61cYp689didhL.txt`(키 문자열 그대로). `VERCEL_ENV === 'production'`에서만 실제 전송, 그 외엔 로그만.
 - `app/api/indexnow/route.ts`: 매물 id 배열(property_number 숫자 또는 properties.id UUID, 최대 50개) 받아 DB 조회 없이 URL만 만들어 알림. 인증 없으면 401(`lib/apiAuth.ts` 재사용).
 - `lib/triggerIndexNow.ts`(클라이언트): 매물 등록/수정/상태변경(공개·거래완료 전환 포함)/삭제 후 호출 — `app/admin/properties/new`, `[id]/edit`, `app/admin/page.tsx`(`changeStatus`/`deleteProperty`), `PropertyDetailClient.tsx`(상세 화면 관리자 삭제), `app/admin/properties/bulk-upload`(일괄 등록 종료 후 50건씩). await하지 않고 실패해도 저장 결과엔 영향 없음.
+  - `triggerIndexNowForSite(slug)`: 아래 "범용 현장 분양 페이지" 게시/수정/비공개 전환 후 호출 — 같은 `/api/indexnow`를 `{ slugs: [...] }`로 호출(서버에서 `/projects/<slug>` URL 생성).
+
+**범용 현장 분양 페이지** (`/projects/[slug]`, 관리자 `/admin/sites`)
+- 분양 현장(JS타워 등)을 입력만으로 만드는 템플릿. DB: `site_pages`(현장 1건당 1행, chips/stats/core_items/overview_items/lease_items/location_items/faqs는 jsonb 배열) / `site_types`(타입별 평면도, area_rows jsonb) / `site_photos` / `site_prices`(공개 범위 문구만) / `site_price_exact`(정확한 분양가 — **공개 뷰 없음, authenticated만 조회 가능**, `site_prices.id` FK). 설정 SQL: `site_pages_setup.sql`(git 미추적, 패턴은 `.gitignore`의 `site_pages_*.sql`).
+- 공개 조회는 `site_pages_public`/`site_types_public`/`site_photos_public`/`site_prices_public` 뷰(`is_published = true`인 현장만, anon 허용)로만 — 원본 테이블은 anon 접근 불가. `site_price_exact`는 어느 공개 뷰에도 join하지 않음(화면에서 숨기는 게 아니라 데이터 자체를 분리).
+- 공개 페이지(`app/projects/[slug]/page.tsx`)는 매물 상세·오피스텔 특별분양과 같은 이유로 `dynamic = 'force-dynamic'` — 비공개/미존재는 `notFound()`(404). 값에 `[... 입력]` 형태(대괄호로 시작·끝)가 들어오면 `lib/sitePageUtils.ts`가 빈 값으로 취급해 공개 화면에서 숨김.
+- 관리자(`app/admin/sites/page.tsx` 목록 + `app/admin/sites/[id]/page.tsx` 편집, `/admin/sites/[id]/preview` 미리보기): 배열형 필드는 `ArrayFieldEditor.tsx`(행 추가/삭제/위아래 순서변경, blur 시 전체 배열 저장) 공용 컴포넌트로 편집. 사진(`PhotosManager.tsx`)은 dnd-kit 드래그 정렬(OfficetelPhotos.tsx와 같은 패턴), 타입별 평면도(`TypesManager.tsx`)는 타입마다 평면도 이미지 2장 업로드. 분양가(`PricesManager.tsx`)는 행마다 공개 범위 문구 + 관리자 전용 정확한 금액(`site_price_exact`, 방문자에겐 절대 노출 안 됨) 두 칸.
+- 첫 적용 대상 신길 JS타워(slug=`sinsil-js-tower`)는 자료 확정 전이라 `is_published=false`, 내용 없는 빈 행으로만 생성됨.
 
 **매물 삭제 정책 (중요)**
 - 삭제는 항상 소프트 삭제: `update({ deleted_at: new Date().toISOString() })`

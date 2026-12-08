@@ -24,3 +24,26 @@ export async function triggerIndexNow(ids: string[]) {
     console.error('[IndexNow 알림 실패]', err);
   }
 }
+
+// 범용 현장 분양 페이지(site_pages) 게시/수정/비공개 전환 후 호출 — slug로 /projects/<slug> URL을
+// 서버에서 만들어 알린다(같은 /api/indexnow, 같은 인증). await하지 않는 용도.
+export async function triggerIndexNowForSite(slug: string) {
+  try {
+    if (!slug) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
+    const res = await fetch('/api/indexnow', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ slugs: [slug] }),
+    });
+    if (!res.ok) {
+      console.error('[IndexNow 알림 실패]', res.status, await res.text().catch(() => ''));
+    }
+  } catch (err) {
+    console.error('[IndexNow 알림 실패]', err);
+  }
+}

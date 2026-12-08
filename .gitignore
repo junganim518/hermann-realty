@@ -16,3 +16,6 @@ precent_officetel_*.sql
 
 # 특별 프로젝트 섹션 DB 마이그레이션 SQL — 위와 같은 이유로 git에 올리지 않음
 special_projects.sql
+
+# 범용 현장 분양 페이지(site_pages) DB 마이그레이션 SQL — 위와 같은 이유로 git에 올리지 않음
+site_pages_*.sql

@@ -66,5 +66,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] public_properties fetch error', err);
   }
 
-  return [...staticEntries, ...dynamicEntries];
+  // 범용 현장 분양 페이지(site_pages) — 게시된 현장만 포함.
+  let siteEntries: MetadataRoute.Sitemap = [];
+  try {
+    const { data, error } = await supabase
+      .from('site_pages_public')
+      .select('slug, updated_at');
+    if (error) throw error;
+    siteEntries = (data ?? []).map((s: any) => ({
+      url: `${BASE_URL}/projects/${s.slug}`,
+      lastModified: s.updated_at ? new Date(s.updated_at) : SITE_UPDATED,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }));
+  } catch (err) {
+    console.error('[sitemap] site_pages_public fetch error', err);
+  }
+
+  return [...staticEntries, ...dynamicEntries, ...siteEntries];
 }
