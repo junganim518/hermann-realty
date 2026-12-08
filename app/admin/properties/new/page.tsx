@@ -8,6 +8,7 @@ import { SortableContext, rectSortingStrategy, useSortable, arrayMove } from '@d
 import { CSS } from '@dnd-kit/utilities';
 import { generateTitle } from '@/lib/generateTitle';
 import { formatPhone } from '@/lib/phoneFormat';
+import { triggerIndexNow } from '@/lib/triggerIndexNow';
 
 declare global {
   interface Window { daum: any; }
@@ -782,6 +783,12 @@ export default function NewPropertyPage() {
           .select();
         console.log('[4] property_images 결과:', { imgData, imgErr });
         if (imgErr) console.error('[4] property_images INSERT 실패:', imgErr);
+      }
+
+      // 처음부터 비공개 상태(보류/거래완료/공동중개매물)로 등록하면 아직 공개된 적이 없으므로
+      // 생략 — 거래중으로 등록될 때만 검색엔진에 알림(await 안 함, 실패해도 등록 결과엔 영향 없음)
+      if (form.status === '거래중') {
+        void triggerIndexNow([pNum]);
       }
 
       if (resolved.matchMsg) showToast(resolved.matchMsg);

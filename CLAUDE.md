@@ -89,8 +89,15 @@ lib/
 
 **매물 상태별 검색엔진 노출 정책**
 - **거래중**: 검색엔진 색인 허용 (sitemap 포함, JSON-LD 생성, robots 기본값)
-- **보류/거래완료(is_sold 포함)**: `robots: { index: false, follow: false }` + JSON-LD 미생성 (OG 태그는 유지)
+- **보류/공동중개매물**: 제목·가격·주소 등을 일반 문구로 대체 + `robots: { index: false, follow: false }`(JSON-LD 미생성)
+- **거래완료(is_sold 포함)**: 페이지는 정상 표시(매물 정보 그대로) + `robots: { index: false, follow: true }` — 링크는 따라가되 색인만 제외. JSON-LD 미생성(OG 태그는 유지)
 - 적용 위치: `app/item/view/[id]/layout.tsx` — `isIndexable()` 함수로 판별
+
+**사이트맵 / IndexNow 자동 알림**
+- `app/sitemap.ts`: 메인·프리센트 등 고정 항목 + `public_properties` 뷰에서 `status = '거래중'`인 매물만 `range()`로 전량 페이지네이션 조회(1000행 제한 대응). 조회 실패해도 try/catch로 고정 항목만 정상 응답. `revalidate = 3600`.
+- `lib/indexnow.ts`(서버 전용): 네이버(`searchadvisor.naver.com/indexnow`, 자체 공식 문서 미확인·형식은 표준과 동일하게 미검증 상태로 사용) + 공용(`api.indexnow.org/indexnow`, 공식 문서로 검증됨) 두 엔드포인트에 `{host, key, keyLocation, urlList}` POST. 키 파일은 `public/8yp0adFTophcGAde21Q61cYp689didhL.txt`(키 문자열 그대로). `VERCEL_ENV === 'production'`에서만 실제 전송, 그 외엔 로그만.
+- `app/api/indexnow/route.ts`: 매물 id 배열(property_number 숫자 또는 properties.id UUID, 최대 50개) 받아 DB 조회 없이 URL만 만들어 알림. 인증 없으면 401(`lib/apiAuth.ts` 재사용).
+- `lib/triggerIndexNow.ts`(클라이언트): 매물 등록/수정/상태변경(공개·거래완료 전환 포함)/삭제 후 호출 — `app/admin/properties/new`, `[id]/edit`, `app/admin/page.tsx`(`changeStatus`/`deleteProperty`), `PropertyDetailClient.tsx`(상세 화면 관리자 삭제), `app/admin/properties/bulk-upload`(일괄 등록 종료 후 50건씩). await하지 않고 실패해도 저장 결과엔 영향 없음.
 
 **매물 삭제 정책 (중요)**
 - 삭제는 항상 소프트 삭제: `update({ deleted_at: new Date().toISOString() })`

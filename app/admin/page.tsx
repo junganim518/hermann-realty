@@ -12,6 +12,7 @@ import { fetchAllPageViews } from '@/lib/fetchAllPageViews';
 import { ALL_THEMES } from '@/lib/themeUtils';
 import { matchRange, matchAreaRange, matchFloor } from '@/lib/propertyFilter';
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock';
+import { triggerIndexNow } from '@/lib/triggerIndexNow';
 
 
 const TX_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -410,7 +411,7 @@ function AdminDashboardInner() {
     setProperties(prev => prev.map(p => p.id === propertyId ? { ...p, agent_id: agentId } : p));
   };
 
-  const changeStatus = async (id: string, next: '거래중' | '보류' | '거래완료' | '공동중개매물', cur: '거래중' | '보류' | '거래완료' | '공동중개매물') => {
+  const changeStatus = async (id: string, next: '거래중' | '보류' | '거래완료' | '공동중개매물', cur: '거래중' | '보류' | '거래완료' | '공동중개매물', propertyNumber?: string) => {
     if (next === cur) return;
     const nextIsSold = next === '거래완료';
     const { error } = await supabase.from('properties').update({ status: next, is_sold: nextIsSold }).eq('id', id);
@@ -421,6 +422,8 @@ function AdminDashboardInner() {
     }
     setProperties(prev => prev.map(p => p.id === id ? { ...p, status: next, is_sold: nextIsSold } : p));
     setStats(prev => ({ ...prev, sold: prev.sold + (cur === '거래완료' ? -1 : 0) + (next === '거래완료' ? 1 : 0) }));
+    // 공개↔보류/공동중개매물, 거래중↔거래완료 전환 모두 검색엔진에 알림
+    if (propertyNumber) void triggerIndexNow([propertyNumber]);
   };
 
   useEffect(() => {
@@ -585,6 +588,8 @@ function AdminDashboardInner() {
     if (!confirm(`매물 ${p.property_number}을 휴지통으로 이동하시겠습니까?`)) return;
     const { error } = await supabase.from('properties').update({ deleted_at: new Date().toISOString() }).eq('id', p.id);
     if (error) { alert(`삭제 실패: ${error.message}`); return; }
+    // 삭제된 매물도 URL은 그대로 존재(서버에서 404) — 검색엔진이 빨리 빼가도록 알림
+    if (p.property_number) void triggerIndexNow([p.property_number]);
     setProperties(prev => prev.filter(x => x.id !== p.id));
     setStats(prev => ({
       ...prev, total: prev.total - 1,
@@ -1865,7 +1870,7 @@ function AdminDashboardInner() {
                   key={opt}
                   onClick={(e) => {
                     e.stopPropagation();
-                    changeStatus(openStatusDropdown, opt, ps);
+                    changeStatus(openStatusDropdown, opt, ps, openProp.property_number);
                     setOpenStatusDropdown(null);
                     setDropdownPos(null);
                   }}

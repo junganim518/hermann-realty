@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
+import { triggerIndexNow } from '@/lib/triggerIndexNow';
 
 declare global {
   interface Window { kakao: any; }
@@ -175,6 +176,7 @@ export default function BulkUploadPage() {
     setProgress({ done: 0, total: rows.length });
 
     let nextNum = await getNextPropertyNumber();
+    const successNumbers: string[] = []; // 전부 status: '거래중'으로 등록되므로 성공 건 전체가 알림 대상
 
     for (let i = 0; i < rows.length; i++) {
       setRows(prev => prev.map((r, idx) => idx === i ? { ...r, status: 'processing' } : r));
@@ -208,6 +210,7 @@ export default function BulkUploadPage() {
         setRows(prev => prev.map((r, idx) =>
           idx === i ? { ...r, status: 'success', propertyNumber } : r
         ));
+        successNumbers.push(propertyNumber);
         nextNum++;
       } catch (err: any) {
         setRows(prev => prev.map((r, idx) =>
@@ -216,6 +219,11 @@ export default function BulkUploadPage() {
       }
 
       setProgress(p => ({ ...p, done: i + 1 }));
+    }
+
+    // 50개씩 나눠서 알림(await 안 함 — 실패해도 업로드 결과엔 영향 없음)
+    for (let i = 0; i < successNumbers.length; i += 50) {
+      void triggerIndexNow(successNumbers.slice(i, i + 50));
     }
 
     setIsProcessing(false);

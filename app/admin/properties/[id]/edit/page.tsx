@@ -8,6 +8,7 @@ import { SortableContext, rectSortingStrategy, useSortable, arrayMove } from '@d
 import { CSS } from '@dnd-kit/utilities';
 import { generateTitle } from '@/lib/generateTitle';
 import { formatPhone } from '@/lib/phoneFormat';
+import { triggerIndexNow } from '@/lib/triggerIndexNow';
 
 declare global {
   interface Window { daum: any; }
@@ -879,6 +880,10 @@ export default function EditPropertyPage() {
       if (insertRows.length > 0) {
         await supabase.from('property_images').insert(insertRows);
       }
+
+      // 수정 저장은 상태 변화 여부와 무관하게 항상 알림 — 거래완료 등으로 바뀌어 noindex가
+      // 적용된 경우도 검색엔진이 최신 메타를 다시 가져가도록 알리는 게 유용함
+      void triggerIndexNow([propertyNumber]);
 
       if (landlordMatchMsg) showToast(landlordMatchMsg);
       alert('매물이 수정되었습니다.');

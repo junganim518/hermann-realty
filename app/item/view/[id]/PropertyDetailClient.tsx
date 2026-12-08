@@ -12,6 +12,7 @@ import { isBot } from '@/lib/isBot';
 import ThemeBadges from '@/components/ThemeBadges';
 import { formatMaintenance } from '@/lib/formatProperty';
 import FavoriteButton from '@/components/FavoriteButton';
+import { triggerIndexNow } from '@/lib/triggerIndexNow';
 
 declare global {
   interface Window { kakao: any; }
@@ -772,6 +773,7 @@ export default function PropertyDetailClient({ initialProperty }: { initialPrope
     if (!confirm(`매물 ${property.property_number}을 휴지통으로 이동하시겠습니까?`)) return;
     const { error } = await supabase.from('properties').update({ deleted_at: new Date().toISOString() }).eq('id', property.id);
     if (error) { alert(`삭제 실패: ${error.message}`); return; }
+    if (property.property_number) void triggerIndexNow([property.property_number]);
     alert('휴지통으로 이동되었습니다.');
     window.scrollTo(0, 0);
     if (window.history.length > 1) { router.back(); } else { router.push('/properties'); }

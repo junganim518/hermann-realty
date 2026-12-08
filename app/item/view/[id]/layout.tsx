@@ -103,7 +103,9 @@ export async function generateMetadata(
     title: { absolute: title },
     description,
     alternates: { canonical: `https://hermann-realty.com/item/view/${property.property_number}` },
-    ...(noIndex && { robots: { index: false, follow: false } }),
+    // 여기 도달하는 시점엔 보류·공동중개매물은 위에서 이미 걸러짐 — 남는 noIndex 케이스는
+    // 거래완료(또는 is_sold)뿐이므로 noindex,follow(링크는 따라가되 색인만 제외)로 설정.
+    ...(noIndex && { robots: { index: false, follow: true } }),
     openGraph: { siteName: '헤르만부동산', title, description, images: [{ url: firstImage }] },
     twitter: { card: 'summary_large_image', title, description, images: [firstImage] },
   };

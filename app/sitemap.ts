@@ -35,17 +35,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('[sitemap] precent_officetel_page_public fetch error', err);
   }
 
-  const { data: properties } = await supabase
-    .from('public_properties')
-    .select('property_number, updated_at')
-    .eq('status', '거래중'); // sitemap엔 거래중 매물만 노출
+  // 공개 조회용 뷰 + anon 키만 사용(서비스 키 미사용). Supabase 기본 PostgREST 응답 제한(1000행)을
+  // 넘는 매물 수에도 누락이 없도록 range()로 페이지를 나눠 전부 조회. 조회 자체가 실패해도
+  // (네트워크 오류 등) 아래 try/catch가 막아 사이트맵은 위 고정 항목만으로 정상 응답한다.
+  let dynamicEntries: MetadataRoute.Sitemap = [];
+  try {
+    const PAGE_SIZE = 1000;
+    let allProperties: any[] = [];
+    let from = 0;
+    while (true) {
+      const { data, error } = await supabase
+        .from('public_properties')
+        .select('property_number, updated_at')
+        .eq('status', '거래중') // sitemap엔 거래중 매물만 노출(보류/거래완료/공동중개매물 제외)
+        .range(from, from + PAGE_SIZE - 1);
+      if (error) throw error;
+      const page = data ?? [];
+      allProperties = allProperties.concat(page);
+      if (page.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
+    }
 
-  const dynamicEntries: MetadataRoute.Sitemap = (properties ?? []).map((p: any) => ({
-    url: `${BASE_URL}/item/view/${p.property_number}`,
-    lastModified: p.updated_at ? new Date(p.updated_at) : SITE_UPDATED,
-    changeFrequency: 'weekly' as const,
-    priority: 0.7,
-  }));
+    dynamicEntries = allProperties.map((p: any) => ({
+      url: `${BASE_URL}/item/view/${p.property_number}`,
+      lastModified: p.updated_at ? new Date(p.updated_at) : SITE_UPDATED,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }));
+  } catch (err) {
+    console.error('[sitemap] public_properties fetch error', err);
+  }
 
   return [...staticEntries, ...dynamicEntries];
 }
