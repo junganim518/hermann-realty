@@ -6,6 +6,11 @@ import { supabase } from '@/lib/supabase';
 import { triggerPrecentRevalidate } from '@/lib/triggerPrecentRevalidate';
 import { toggleSitePublished, ensureSpecialProjectRowsForAllSites, type SitePublishable } from '@/lib/siteProjectSync';
 import { getOfficetelPublishConfirmMessage, toggleOfficetelPublished, type OfficetelPublishable } from '@/lib/officetelPublishSync';
+import {
+  DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
+} from '@dnd-kit/core';
+import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 type Project = {
   id: string;
@@ -60,6 +65,123 @@ const STATUS = {
   loading: { label: '확인 중...', bg: '#f3f4f6', fg: '#999' },
   deleted: { label: '현장 삭제됨', bg: '#fef2f2', fg: '#b91c1c' },
 };
+
+function ProjectRow({
+  p, kind, kindColor, status, editHref, renderSwitch,
+  isEditing, editForm, setEditForm, onSaveEdit, onCancelEdit, onStartEdit,
+  canDeleteCard, onDeleteCard, siteDeleteButton,
+}: {
+  p: Project;
+  kind: Kind;
+  kindColor: { bg: string; fg: string };
+  status: { label: string; bg: string; fg: string };
+  editHref: string | null;
+  renderSwitch: (p: Project) => React.ReactNode;
+  isEditing: boolean;
+  editForm: typeof EMPTY_FORM;
+  setEditForm: React.Dispatch<React.SetStateAction<typeof EMPTY_FORM>>;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onStartEdit: () => void;
+  canDeleteCard: boolean;
+  onDeleteCard: () => void;
+  siteDeleteButton: React.ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: p.id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        background: '#fff', border: `1px solid ${status.label === '게시 중' ? '#e0e0e0' : '#f0f0f0'}`,
+        borderRadius: '8px', padding: '14px 16px',
+        opacity: status.label === '현장 삭제됨' ? 0.6 : isDragging ? 0.6 : 1,
+        transform: CSS.Transform.toString(transform), transition,
+        boxShadow: isDragging ? '0 8px 20px rgba(0,0,0,0.25)' : undefined,
+        zIndex: isDragging ? 1 : undefined,
+        position: 'relative',
+      }}
+    >
+      {isEditing ? (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
+            <div>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>제목</label>
+              <input style={inputSt} value={editForm.title} onChange={e => setEditForm(f => ({ ...f, title: e.target.value }))} />
+            </div>
+            <div>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>배지</label>
+              <input style={inputSt} value={editForm.badge} onChange={e => setEditForm(f => ({ ...f, badge: e.target.value }))} />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>한 줄 설명</label>
+              <input style={inputSt} value={editForm.subtitle} onChange={e => setEditForm(f => ({ ...f, subtitle: e.target.value }))} />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>링크(href)</label>
+              <input style={inputSt} value={editForm.href} onChange={e => setEditForm(f => ({ ...f, href: e.target.value }))} />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>이미지 URL (선택)</label>
+              <input style={inputSt} value={editForm.image_url} onChange={e => setEditForm(f => ({ ...f, image_url: e.target.value }))} placeholder="비워두면 종류별 자동 사용" />
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>source_key (선택)</label>
+              <input style={inputSt} value={editForm.source_key} onChange={e => setEditForm(f => ({ ...f, source_key: e.target.value }))} placeholder="precent_officetel / precent / site:slug" />
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button onClick={onSaveEdit} style={{ padding: '6px 16px', background: '#1a1a1a', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>저장</button>
+            <button onClick={onCancelEdit} style={{ padding: '6px 16px', background: '#fff', color: '#666', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', cursor: 'pointer' }}>취소</button>
+          </div>
+        </>
+      ) : (
+        <div className="proj-row">
+          <span
+            {...attributes}
+            {...listeners}
+            aria-label="순서 변경 손잡이"
+            className="proj-drag"
+            style={{
+              cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none', color: '#bbb', fontSize: '18px',
+              padding: '4px', flexShrink: 0, lineHeight: 1, userSelect: 'none',
+            }}
+          >⠿</span>
+          <div className="proj-switch">{renderSwitch(p)}</div>
+          <div className="proj-info">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '15px', fontWeight: 700, color: '#1a1a1a' }}>{p.title}</span>
+              <span style={{ fontSize: '11px', background: kindColor.bg, color: kindColor.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{kind}</span>
+              <span style={{ fontSize: '11px', background: status.bg, color: status.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{status.label}</span>
+              {p.badge && <span style={{ fontSize: '11px', background: '#fff8f2', color: '#c47c30', borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{p.badge}</span>}
+            </div>
+            {p.subtitle && <div style={{ fontSize: '13px', color: '#666', marginTop: '3px' }}>{p.subtitle}</div>}
+            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {p.href}{p.source_key ? ` · source_key: ${p.source_key}` : ''}
+            </div>
+            {(kind === '프리센트 상가' || kind === '링크 카드') && (
+              <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>비게시해도 페이지 주소는 열려 있고, 홈 카드만 사라집니다</div>
+            )}
+          </div>
+          <div className="proj-actions">
+            {editHref && (
+              <a href={editHref} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #c47c30', borderRadius: '4px', fontSize: '12px', color: '#c47c30', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 편집</a>
+            )}
+            <a href={p.href} target="_blank" rel="noreferrer" style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#666', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 보기</a>
+            <button onClick={onStartEdit} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#444', cursor: 'pointer' }}>카드 수정</button>
+            {canDeleteCard && (
+              <button
+                onClick={onDeleteCard}
+                style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: '#fee2e2', color: '#991b1b' }}
+              >삭제</button>
+            )}
+            {siteDeleteButton}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ProjectsAdminPage() {
   const router = useRouter();
@@ -198,26 +320,33 @@ export default function ProjectsAdminPage() {
     revalidateHome();
   };
 
-  // 정렬 순서 위/아래 — 목록(정렬된 순서) 안에서 인접한 항목과 sort_order를 맞바꾼다.
-  const handleMove = async (index: number, dir: -1 | 1) => {
-    const targetIndex = index + dir;
-    if (targetIndex < 0 || targetIndex >= projects.length) return;
-    const a = projects[index];
-    const b = projects[targetIndex];
-    const reordered = [...projects];
-    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+  // 드래그로 순서 변경 — 놓는 순간 전체 sort_order를 0,1,2...로 다시 매겨 한 번에 저장.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 0, tolerance: 5 } })
+  );
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = projects.findIndex(p => p.id === active.id);
+    const newIndex = projects.findIndex(p => p.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const previous = projects;
+    const reordered = arrayMove(projects, oldIndex, newIndex).map((p, i) => ({ ...p, sort_order: i }));
     setProjects(reordered); // 낙관적 업데이트
-    const [{ error: errA }, { error: errB }] = await Promise.all([
-      supabase.from('special_projects').update({ sort_order: b.sort_order }).eq('id', a.id),
-      supabase.from('special_projects').update({ sort_order: a.sort_order }).eq('id', b.id),
-    ]);
-    if (errA || errB) {
-      alert(`순서 변경 저장 실패: ${(errA ?? errB)?.message}`);
-      await fetchProjects();
-      return;
+    try {
+      const results = await Promise.all(
+        reordered.map((p, i) => supabase.from('special_projects').update({ sort_order: i }).eq('id', p.id))
+      );
+      const failed = results.find((r: any) => r.error);
+      if (failed?.error) throw failed.error;
+      revalidateHome();
+    } catch (err: any) {
+      setProjects(previous);
+      setErrorMsg(`순서 변경 저장 실패: ${err?.message ?? err}`);
     }
-    await fetchProjects();
-    revalidateHome();
   };
 
   // 링크 카드(special_projects.visible)의 게시/비게시 — 낙관적 업데이트 후 실패 시 되돌림.
@@ -295,13 +424,7 @@ export default function ProjectsAdminPage() {
     return null;
   };
 
-  // "페이지 게시"(현장 템플릿/오피스텔) vs "홈 카드 노출"(프리센트 상가/링크 카드) — 용어는 게시/비게시로 통일.
-  const getSwitchLabel = (kind: Kind): string => (kind === '현장 템플릿' || kind === '프리센트 오피스텔') ? '페이지 게시' : '홈 카드 노출';
-  const getSwitchStateText = (kind: Kind, checked: boolean): string => {
-    if (kind === '현장 템플릿' || kind === '프리센트 오피스텔') return checked ? '게시 중' : '비게시';
-    return checked ? '노출 중' : '숨김';
-  };
-
+  // 스위치 라벨·상태 글자는 모든 종류에서 "게시"/"게시 중"/"비게시"로 통일.
   const renderSwitch = (p: Project) => {
     const kind = getKind(p.source_key);
     const checked = kind === '현장 템플릿'
@@ -317,14 +440,14 @@ export default function ProjectsAdminPage() {
     };
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-        <span style={{ fontSize: '11px', color: '#888', fontWeight: 600, whiteSpace: 'nowrap' }}>{getSwitchLabel(kind)}</span>
+        <span style={{ fontSize: '11px', color: '#888', fontWeight: 600, whiteSpace: 'nowrap' }}>게시</span>
         <button
           type="button"
           role="switch"
           aria-checked={checked}
           disabled={busy}
           onClick={onToggle}
-          aria-label={getSwitchLabel(kind)}
+          aria-label="게시"
           style={{
             width: '44px', height: '24px', borderRadius: '12px', border: 'none', cursor: busy ? 'default' : 'pointer',
             background: checked ? '#16a34a' : '#ccc', position: 'relative', flexShrink: 0, transition: 'background 0.15s',
@@ -333,7 +456,7 @@ export default function ProjectsAdminPage() {
         >
           <span style={{ position: 'absolute', top: '3px', left: checked ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', transition: 'left 0.15s', boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }} />
         </button>
-        <span style={{ fontSize: '11px', fontWeight: 700, color: checked ? '#16a34a' : '#999', whiteSpace: 'nowrap' }}>{getSwitchStateText(kind, checked)}</span>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: checked ? '#16a34a' : '#999', whiteSpace: 'nowrap' }}>{checked ? '게시 중' : '비게시'}</span>
       </div>
     );
   };
@@ -391,7 +514,7 @@ export default function ProjectsAdminPage() {
         .proj-info { flex: 1 1 220px; min-width: 220px; }
         .proj-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         @media (max-width: 520px) {
-          .proj-move { order: 1; flex-direction: row !important; }
+          .proj-drag { order: 1; }
           .proj-switch { order: 2; width: 100%; }
           .proj-info { order: 3; flex: 1 1 100%; }
           .proj-actions { order: 4; width: 100%; }
@@ -492,115 +615,50 @@ export default function ProjectsAdminPage() {
             </div>
           )}
 
-          {/* 목록 */}
+          {/* 목록 — ⠿ 손잡이로 드래그해서 순서 변경 */}
           {projects.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', color: '#999', fontSize: '14px' }}>등록된 프로젝트가 없습니다.</div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {projects.map((p, index) => {
-                const kind = getKind(p.source_key);
-                const kindColor = KIND_COLOR[kind];
-                const status = getStatus(p);
-                const editHref = getEditHref(p);
-                return (
-                  <div
-                    key={p.id}
-                    style={{
-                      background: '#fff', border: `1px solid ${status.label === '게시 중' ? '#e0e0e0' : '#f0f0f0'}`,
-                      borderRadius: '8px', padding: '14px 16px',
-                      opacity: status.label === '현장 삭제됨' ? 0.6 : 1,
-                    }}
-                  >
-                    {editId === p.id ? (
-                      <>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '10px' }}>
-                          <div>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>제목</label>
-                            <input style={inputSt} value={editForm.title} onChange={e => setEditForm(f => ({ ...f, title: e.target.value }))} />
-                          </div>
-                          <div>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>배지</label>
-                            <input style={inputSt} value={editForm.badge} onChange={e => setEditForm(f => ({ ...f, badge: e.target.value }))} />
-                          </div>
-                          <div style={{ gridColumn: '1 / -1' }}>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>한 줄 설명</label>
-                            <input style={inputSt} value={editForm.subtitle} onChange={e => setEditForm(f => ({ ...f, subtitle: e.target.value }))} />
-                          </div>
-                          <div style={{ gridColumn: '1 / -1' }}>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>링크(href)</label>
-                            <input style={inputSt} value={editForm.href} onChange={e => setEditForm(f => ({ ...f, href: e.target.value }))} />
-                          </div>
-                          <div style={{ gridColumn: '1 / -1' }}>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>이미지 URL (선택)</label>
-                            <input style={inputSt} value={editForm.image_url} onChange={e => setEditForm(f => ({ ...f, image_url: e.target.value }))} placeholder="비워두면 종류별 자동 사용" />
-                          </div>
-                          <div style={{ gridColumn: '1 / -1' }}>
-                            <label style={{ fontSize: '11px', color: '#888', display: 'block', marginBottom: '3px' }}>source_key (선택)</label>
-                            <input style={inputSt} value={editForm.source_key} onChange={e => setEditForm(f => ({ ...f, source_key: e.target.value }))} placeholder="precent_officetel / precent / site:slug" />
-                          </div>
-                        </div>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <button onClick={() => handleSave(p.id)} style={{ padding: '6px 16px', background: '#1a1a1a', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>저장</button>
-                          <button onClick={cancelEdit} style={{ padding: '6px 16px', background: '#fff', color: '#666', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', cursor: 'pointer' }}>취소</button>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="proj-row">
-                        <div className="proj-move" style={{ display: 'flex', flexDirection: 'column', gap: '2px', flexShrink: 0 }}>
-                          <button onClick={() => handleMove(index, -1)} disabled={index === 0} style={{ background: 'none', border: 'none', cursor: index === 0 ? 'default' : 'pointer', color: index === 0 ? '#ddd' : '#666', fontSize: '14px', padding: '0', lineHeight: 1 }} aria-label="위로">▲</button>
-                          <button onClick={() => handleMove(index, 1)} disabled={index === projects.length - 1} style={{ background: 'none', border: 'none', cursor: index === projects.length - 1 ? 'default' : 'pointer', color: index === projects.length - 1 ? '#ddd' : '#666', fontSize: '14px', padding: '0', lineHeight: 1 }} aria-label="아래로">▼</button>
-                        </div>
-                        <div className="proj-switch">{renderSwitch(p)}</div>
-                        <div className="proj-info">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '15px', fontWeight: 700, color: '#1a1a1a' }}>{p.title}</span>
-                            <span style={{ fontSize: '11px', background: kindColor.bg, color: kindColor.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{kind}</span>
-                            <span style={{ fontSize: '11px', background: status.bg, color: status.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{status.label}</span>
-                            {p.badge && <span style={{ fontSize: '11px', background: '#fff8f2', color: '#c47c30', borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{p.badge}</span>}
-                          </div>
-                          {p.subtitle && <div style={{ fontSize: '13px', color: '#666', marginTop: '3px' }}>{p.subtitle}</div>}
-                          <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {p.href}{p.source_key ? ` · source_key: ${p.source_key}` : ''}
-                          </div>
-                          {kind === '프리센트 상가' && (
-                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>페이지 자체는 항상 열려 있고, 홈 카드만 켜고 끕니다</div>
-                          )}
-                          {kind === '링크 카드' && (
-                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>연결된 페이지는 그대로, 홈 카드만 켜고 끕니다</div>
-                          )}
-                        </div>
-                        <div className="proj-actions">
-                          {editHref && (
-                            <a href={editHref} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #c47c30', borderRadius: '4px', fontSize: '12px', color: '#c47c30', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 편집</a>
-                          )}
-                          <a href={p.href} target="_blank" rel="noreferrer" style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#666', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 보기</a>
-                          <button onClick={() => startEdit(p)} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#444', cursor: 'pointer' }}>카드 수정</button>
-                          {canDeleteCard(p) && (
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={projects.map(p => p.id)} strategy={verticalListSortingStrategy}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {projects.map((p) => {
+                    const kind = getKind(p.source_key);
+                    const site = kind === '현장 템플릿' ? siteMap[p.source_key!.slice(SITE_PREFIX.length)] : undefined;
+                    const siteBlocked = !!site?.is_published;
+                    return (
+                      <ProjectRow
+                        key={p.id}
+                        p={p}
+                        kind={kind}
+                        kindColor={KIND_COLOR[kind]}
+                        status={getStatus(p)}
+                        editHref={getEditHref(p)}
+                        renderSwitch={renderSwitch}
+                        isEditing={editId === p.id}
+                        editForm={editForm}
+                        setEditForm={setEditForm}
+                        onSaveEdit={() => handleSave(p.id)}
+                        onCancelEdit={cancelEdit}
+                        onStartEdit={() => startEdit(p)}
+                        canDeleteCard={canDeleteCard(p)}
+                        onDeleteCard={() => handleDelete(p)}
+                        siteDeleteButton={
+                          kind === '현장 템플릿' && site ? (
                             <button
-                              onClick={() => handleDelete(p)}
-                              style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: '#fee2e2', color: '#991b1b' }}
-                            >삭제</button>
-                          )}
-                          {kind === '현장 템플릿' && (() => {
-                            const site = siteMap[p.source_key!.slice(SITE_PREFIX.length)];
-                            if (!site) return null;
-                            const blocked = site.is_published;
-                            return (
-                              <button
-                                onClick={() => blocked ? alert('게시 중인 현장은 삭제할 수 없습니다. 먼저 비게시로 바꿔주세요.') : openDeleteSiteModal(p)}
-                                disabled={blocked}
-                                title={blocked ? '먼저 비게시로 바꿔주세요' : undefined}
-                                style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: blocked ? 'not-allowed' : 'pointer', background: blocked ? '#f3f4f6' : '#fee2e2', color: blocked ? '#bbb' : '#991b1b' }}
-                              >현장 삭제</button>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                              onClick={() => siteBlocked ? alert('게시 중인 현장은 삭제할 수 없습니다. 먼저 비게시로 바꿔주세요.') : openDeleteSiteModal(p)}
+                              disabled={siteBlocked}
+                              title={siteBlocked ? '먼저 비게시로 바꿔주세요' : undefined}
+                              style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: siteBlocked ? 'not-allowed' : 'pointer', background: siteBlocked ? '#f3f4f6' : '#fee2e2', color: siteBlocked ? '#bbb' : '#991b1b' }}
+                            >현장 삭제</button>
+                          ) : null
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              </SortableContext>
+            </DndContext>
           )}
         </>
       )}
