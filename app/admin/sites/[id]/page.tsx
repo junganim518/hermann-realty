@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { triggerIndexNowForSite } from '@/lib/triggerIndexNow';
+import { triggerPrecentRevalidate } from '@/lib/triggerPrecentRevalidate';
 import { uploadImage } from '@/lib/uploadImage';
 import { CORE_ICON_OPTIONS } from '@/lib/sitePageUtils';
 import AutoField from './AutoField';
@@ -145,6 +146,35 @@ export default function SiteEditorPage() {
     if (error) { setErrorMsg(`게시 상태 저장 실패: ${error.message}`); return; }
     setPage(prev => prev ? { ...prev, is_published: next } : prev);
     triggerIndexNowForSite(page.slug); // 게시/비공개 전환 둘 다 알림 — 비공개 전환 시 검색엔진이 빨리 빼가도록
+    if (next) ensureSpecialProjectForSite(page);
+  };
+
+  // 현장을 처음 게시할 때 홈 "특별 프로젝트"에 자동 등록 — source_key='site:<slug>' 행이 이미 있으면 건드리지 않음.
+  // 실패해도 게시 자체와는 무관하므로 콘솔에만 남긴다(홈 노출은 별도로 수동 등록 가능).
+  const ensureSpecialProjectForSite = async (site: SiteRow) => {
+    try {
+      const sourceKey = `site:${site.slug}`;
+      const { data: existing, error: checkErr } = await supabase
+        .from('special_projects').select('id').eq('source_key', sourceKey).maybeSingle();
+      if (checkErr || existing) return;
+      const { data: maxRows } = await supabase
+        .from('special_projects').select('sort_order').order('sort_order', { ascending: false }).limit(1);
+      const nextOrder = maxRows && maxRows.length > 0 ? maxRows[0].sort_order + 10 : 10;
+      const { error } = await supabase.from('special_projects').insert({
+        title: site.name || site.slug,
+        subtitle: site.subtitle || null,
+        badge: site.badge_text || null,
+        href: `/projects/${site.slug}`,
+        image_url: site.hero_image_url || null,
+        source_key: sourceKey,
+        sort_order: nextOrder,
+        visible: true,
+      });
+      if (error) { console.error('[특별 프로젝트 자동 등록 실패]', error); return; }
+      triggerPrecentRevalidate('/');
+    } catch (err) {
+      console.error('[특별 프로젝트 자동 등록 실패]', err);
+    }
   };
 
   const handleHeroUpload = async (file: File) => {
@@ -188,6 +218,8 @@ export default function SiteEditorPage() {
       <div style={{ maxWidth: '760px', margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
+            <a href="/admin/projects" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 프로젝트 목록</a>
+            <span style={{ fontSize: '13px', color: '#ccc', margin: '0 6px' }}>|</span>
             <a href="/admin/sites" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 현장 목록</a>
             <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1a1a1a', margin: '4px 0 0' }}>{page?.name || '현장'} 편집</h1>
           </div>

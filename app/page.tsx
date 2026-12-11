@@ -123,14 +123,32 @@ export default function Home() {
         if (error || !data) { setSpecialProjects([]); return; }
 
         // source_key가 'precent_officetel'인 카드는 오피스텔 페이지 게시 상태일 때만 노출
-        // (미게시면 링크가 404가 되므로). 다른 카드는 항상 노출.
+        // (미게시면 링크가 404가 되므로). 'site:<slug>' 카드는 해당 범용 현장 템플릿이 게시 상태일 때만 노출.
+        // 다른 카드는 항상 노출.
         const needsOfficetelCheck = data.some((p: any) => p.source_key === 'precent_officetel');
         let officetelPublished = true;
         if (needsOfficetelCheck) {
           const { data: pageRow } = await supabase.from('precent_officetel_page_public').select('id').maybeSingle();
           officetelPublished = !!pageRow;
         }
-        const filtered = (data as SpecialProject[]).filter(p => p.source_key !== 'precent_officetel' || officetelPublished);
+
+        const siteSlugs = Array.from(new Set(
+          (data as SpecialProject[])
+            .map(p => p.source_key)
+            .filter((k): k is string => !!k && k.startsWith('site:'))
+            .map(k => k.slice('site:'.length))
+        ));
+        const publishedSites = new Map<string, { hero_image_url: string | null }>();
+        if (siteSlugs.length > 0) {
+          const { data: siteRows } = await supabase.from('site_pages_public').select('slug, hero_image_url').in('slug', siteSlugs);
+          (siteRows ?? []).forEach((s: any) => publishedSites.set(s.slug, { hero_image_url: s.hero_image_url }));
+        }
+
+        const filtered = (data as SpecialProject[]).filter(p => {
+          if (p.source_key === 'precent_officetel') return officetelPublished;
+          if (p.source_key?.startsWith('site:')) return publishedSites.has(p.source_key.slice('site:'.length));
+          return true;
+        });
 
         // image_url이 비어 있으면 source_key에 따라 해당 페이지 대표 사진 자동 사용
         const withImages = await Promise.all(filtered.map(async (p) => {
@@ -142,6 +160,8 @@ export default function Home() {
           } else if (p.source_key === 'precent') {
             const { data: gallery } = await supabase.from('precent_gallery').select('url').order('sort_order').limit(1);
             autoImage = gallery?.[0]?.url ?? null;
+          } else if (p.source_key?.startsWith('site:')) {
+            autoImage = publishedSites.get(p.source_key.slice('site:'.length))?.hero_image_url ?? null;
           }
           return { ...p, image_url: autoImage };
         }));

@@ -259,7 +259,7 @@ export default function PrecentOfficetelAdminPage() {
         {/* 헤더 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <a href="/admin" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 관리자 홈</a>
+            <a href="/admin/projects" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 프로젝트 목록</a>
             <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1a1a1a', margin: '4px 0 0' }}>
               프리센트 오피스텔 특별분양 관리
             </h1>

@@ -85,7 +85,7 @@ export default function SitesAdminPage() {
     <div style={{ minHeight: '100vh', background: '#f4f4f4', padding: '24px 16px' }}>
       <div style={{ maxWidth: '760px', margin: '0 auto' }}>
         <div style={{ marginBottom: '16px' }}>
-          <a href="/admin" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 관리자 홈</a>
+          <a href="/admin/projects" style={{ fontSize: '13px', color: '#888', textDecoration: 'none' }}>← 프로젝트 목록</a>
           <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1a1a1a', margin: '4px 0 0' }}>현장 분양 페이지 관리</h1>
         </div>
 

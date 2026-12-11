@@ -1195,10 +1195,7 @@ function AdminDashboardInner() {
             { label: '손님 관리', href: '/admin/customers' },
             { label: '스케줄', href: '/admin/schedule' },
             { label: '문의 관리', href: '/admin/inquiries' },
-            { label: '프리센트 호실', href: '/admin/precent-units' },
-            { label: '프리센트 오피스텔', href: '/admin/precent-officetel' },
-            { label: '특별 프로젝트', href: '/admin/special-projects' },
-            { label: '현장 분양 페이지', href: '/admin/sites' },
+            { label: '프로젝트', href: '/admin/projects' },
           ].map(link => (
             <a key={link.href} href={link.href} style={{ display: 'block', textAlign: 'center', padding: '12px', background: '#1a1a1a', color: '#e2a06e', fontSize: '14px', fontWeight: 700, borderRadius: '6px', textDecoration: 'none', border: '1px solid #333', position: 'relative' }}>
               {link.label}
