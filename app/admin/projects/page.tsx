@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { triggerPrecentRevalidate } from '@/lib/triggerPrecentRevalidate';
+import { toggleSitePublished, ensureSpecialProjectRowsForAllSites, type SitePublishable } from '@/lib/siteProjectSync';
 
 type Project = {
   id: string;
@@ -18,7 +19,7 @@ type Project = {
   created_at: string;
 };
 
-type SiteStatus = { id: string; is_published: boolean } | null;
+type SiteInfo = SitePublishable & { is_published: boolean };
 
 const EMPTY_FORM = { title: '', subtitle: '', badge: '', href: '', image_url: '', source_key: '' };
 
@@ -36,18 +37,27 @@ function isMissingTableError(error: { code?: string; message?: string } | null |
 
 const SITE_PREFIX = 'site:';
 
-function getKind(sourceKey: string | null): '프리센트 상가' | '프리센트 오피스텔' | '현장 템플릿' | '링크 카드' {
+type Kind = '프리센트 상가' | '프리센트 오피스텔' | '현장 템플릿' | '링크 카드';
+
+function getKind(sourceKey: string | null): Kind {
   if (sourceKey === 'precent') return '프리센트 상가';
   if (sourceKey === 'precent_officetel') return '프리센트 오피스텔';
   if (sourceKey?.startsWith(SITE_PREFIX)) return '현장 템플릿';
   return '링크 카드';
 }
 
-const KIND_COLOR: Record<string, { bg: string; fg: string }> = {
+const KIND_COLOR: Record<Kind, { bg: string; fg: string }> = {
   '프리센트 상가': { bg: '#eef2ff', fg: '#4338ca' },
   '프리센트 오피스텔': { bg: '#eef2ff', fg: '#4338ca' },
   '현장 템플릿': { bg: '#fff8f2', fg: '#c47c30' },
   '링크 카드': { bg: '#f3f4f6', fg: '#666' },
+};
+
+const STATUS = {
+  live: { label: '게시 중', bg: '#dcfce7', fg: '#16a34a' },
+  hidden: { label: '비게시', bg: '#f3f4f6', fg: '#888' },
+  loading: { label: '확인 중...', bg: '#f3f4f6', fg: '#999' },
+  deleted: { label: '현장 삭제됨', bg: '#fef2f2', fg: '#b91c1c' },
 };
 
 export default function ProjectsAdminPage() {
@@ -62,10 +72,12 @@ export default function ProjectsAdminPage() {
   const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState(EMPTY_FORM);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  // 현장 템플릿(site:<slug>) 게시 상태 — slug -> {id, is_published}
-  const [siteStatus, setSiteStatus] = useState<Record<string, SiteStatus>>({});
-  // 프리센트 오피스텔 게시 상태
+  // 현장 템플릿(site:<slug>) 게시 상태 — slug -> site_pages 정보. 로딩 전엔 빈 객체, 로딩 후엔 없는 slug가 "현장 삭제됨".
+  const [siteMap, setSiteMap] = useState<Record<string, SiteInfo>>({});
+  const [sitesLoaded, setSitesLoaded] = useState(false);
+  // 프리센트 오피스텔 게시 상태(읽기 전용)
   const [officetelPublished, setOfficetelPublished] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -82,6 +94,7 @@ export default function ProjectsAdminPage() {
 
   const fetchProjects = async () => {
     setLoading(true);
+    try { await ensureSpecialProjectRowsForAllSites(); } catch (err) { console.error('[현장 행 보강 실패]', err); }
     const { data, error } = await supabase.from('special_projects').select('*').order('sort_order');
     if (error) {
       if (isMissingTableError(error)) { setTableMissing(true); setLoading(false); return; }
@@ -97,18 +110,17 @@ export default function ProjectsAdminPage() {
   };
 
   const loadStatuses = async (rows: Project[]) => {
-    const slugs = Array.from(new Set(
-      rows.map(r => r.source_key).filter((k): k is string => !!k && k.startsWith(SITE_PREFIX)).map(k => k.slice(SITE_PREFIX.length))
-    ));
-    if (slugs.length > 0) {
-      const { data } = await supabase.from('site_pages').select('id, slug, is_published').in('slug', slugs);
-      const map: Record<string, SiteStatus> = {};
-      slugs.forEach(slug => { map[slug] = null; }); // 못 찾으면 "현장 삭제됨"으로 표시
-      (data ?? []).forEach((s: any) => { map[s.slug] = { id: s.id, is_published: s.is_published }; });
-      setSiteStatus(map);
-    } else {
-      setSiteStatus({});
-    }
+    const { data: sites } = await supabase
+      .from('site_pages').select('id, slug, name, subtitle, badge_text, hero_image_url, is_published');
+    const map: Record<string, SiteInfo> = {};
+    (sites ?? []).forEach((s: any) => {
+      map[s.slug] = {
+        id: s.id, slug: s.slug, name: s.name, subtitle: s.subtitle,
+        badge_text: s.badge_text, hero_image_url: s.hero_image_url, is_published: s.is_published,
+      };
+    });
+    setSiteMap(map);
+    setSitesLoaded(true);
 
     if (rows.some(r => r.source_key === 'precent_officetel')) {
       const { data } = await supabase.from('precent_officetel_page').select('published').eq('id', 1).maybeSingle();
@@ -171,13 +183,6 @@ export default function ProjectsAdminPage() {
     revalidateHome();
   };
 
-  const toggleVisible = async (id: string, current: boolean) => {
-    const { error } = await supabase.from('special_projects').update({ visible: !current }).eq('id', id);
-    if (error) { alert(`노출 상태 변경 실패: ${error.message}`); return; }
-    setProjects(prev => prev.map(p => p.id === id ? { ...p, visible: !current } : p));
-    revalidateHome();
-  };
-
   const handleDelete = async (p: Project) => {
     if (!window.confirm(`"${p.title}"을(를) 정말 삭제하시겠습니까?`)) return;
     const { error } = await supabase.from('special_projects').delete().eq('id', p.id);
@@ -208,48 +213,106 @@ export default function ProjectsAdminPage() {
     revalidateHome();
   };
 
-  // 종류별 상태 배지 — 프리센트 오피스텔/현장 템플릿만 게시 여부 표시, 나머지는 "—"
+  // 링크 카드(special_projects.visible)의 게시/비게시 — 낙관적 업데이트 후 실패 시 되돌림.
+  const handleToggleVisible = async (p: Project) => {
+    const next = !p.visible;
+    setTogglingId(p.id);
+    setProjects(prev => prev.map(x => x.id === p.id ? { ...x, visible: next } : x));
+    const { error } = await supabase.from('special_projects').update({ visible: next }).eq('id', p.id);
+    setTogglingId(null);
+    if (error) {
+      alert(`게시 상태 변경 실패: ${error.message}`);
+      setProjects(prev => prev.map(x => x.id === p.id ? { ...x, visible: !next } : x));
+      return;
+    }
+    revalidateHome();
+  };
+
+  // 현장 템플릿의 게시/비게시 — /admin/sites/[id]와 같은 서버 로직(lib/siteProjectSync) 재사용.
+  const handleToggleSite = async (p: Project, slug: string) => {
+    const site = siteMap[slug];
+    if (!site) { alert('현장 정보를 찾을 수 없습니다.'); return; }
+    const next = !site.is_published;
+    if (next && !window.confirm('게시하면 홈 화면·사이트맵에 노출되고 검색엔진에 알림이 갈 수 있습니다. 게시할까요?')) return;
+    setTogglingId(p.id);
+    setSiteMap(prev => ({ ...prev, [slug]: { ...site, is_published: next } }));
+    const result = await toggleSitePublished(site, next);
+    setTogglingId(null);
+    if (!result.ok) {
+      alert(`게시 상태 변경 실패: ${result.error}`);
+      setSiteMap(prev => ({ ...prev, [slug]: site }));
+      return;
+    }
+    setProjects(prev => prev.map(x => x.id === p.id ? { ...x, visible: next } : x));
+  };
+
   const getStatus = (p: Project): { label: string; bg: string; fg: string } => {
-    if (p.source_key === 'precent_officetel') {
-      if (officetelPublished === null) return { label: '확인 중...', bg: '#f3f4f6', fg: '#999' };
-      return officetelPublished
-        ? { label: '게시 중', bg: '#dcfce7', fg: '#16a34a' }
-        : { label: '비공개', bg: '#f3f4f6', fg: '#888' };
+    const kind = getKind(p.source_key);
+    if (kind === '프리센트 오피스텔') {
+      if (officetelPublished === null) return STATUS.loading;
+      return officetelPublished ? STATUS.live : STATUS.hidden;
     }
-    if (p.source_key?.startsWith(SITE_PREFIX)) {
-      const slug = p.source_key.slice(SITE_PREFIX.length);
-      const status = siteStatus[slug];
-      if (status === undefined) return { label: '확인 중...', bg: '#f3f4f6', fg: '#999' };
-      if (status === null) return { label: '현장 삭제됨', bg: '#fef2f2', fg: '#b91c1c' };
-      return status.is_published
-        ? { label: '공개', bg: '#dcfce7', fg: '#16a34a' }
-        : { label: '비공개', bg: '#f3f4f6', fg: '#888' };
+    if (kind === '현장 템플릿') {
+      if (!sitesLoaded) return STATUS.loading;
+      const site = siteMap[p.source_key!.slice(SITE_PREFIX.length)];
+      if (!site) return STATUS.deleted;
+      return site.is_published ? STATUS.live : STATUS.hidden;
     }
-    return { label: '—', bg: '#f3f4f6', fg: '#bbb' };
+    return p.visible ? STATUS.live : STATUS.hidden;
   };
 
   const getEditHref = (p: Project): string | null => {
-    if (p.source_key === 'precent') return '/admin/precent-units';
-    if (p.source_key === 'precent_officetel') return '/admin/precent-officetel';
-    if (p.source_key?.startsWith(SITE_PREFIX)) {
-      const slug = p.source_key.slice(SITE_PREFIX.length);
-      const status = siteStatus[slug];
-      return status ? `/admin/sites/${status.id}` : null;
+    const kind = getKind(p.source_key);
+    if (kind === '프리센트 상가') return '/admin/precent-units';
+    if (kind === '프리센트 오피스텔') return '/admin/precent-officetel';
+    if (kind === '현장 템플릿') {
+      const site = siteMap[p.source_key!.slice(SITE_PREFIX.length)];
+      return site ? `/admin/sites/${site.id}` : null;
     }
     return null;
+  };
+
+  const canDelete = (p: Project) => getKind(p.source_key) === '링크 카드';
+
+  const renderSwitch = (p: Project) => {
+    const kind = getKind(p.source_key);
+    if (kind === '프리센트 오피스텔') return null; // 재사용이 안전하지 않아 읽기 전용(상태 배지 + 페이지 편집)으로 둠
+    const checked = kind === '현장 템플릿'
+      ? (siteMap[p.source_key!.slice(SITE_PREFIX.length)]?.is_published ?? false)
+      : p.visible;
+    const busy = togglingId === p.id;
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={busy}
+        onClick={() => kind === '현장 템플릿' ? handleToggleSite(p, p.source_key!.slice(SITE_PREFIX.length)) : handleToggleVisible(p)}
+        aria-label="게시/비게시"
+        style={{
+          width: '44px', height: '24px', borderRadius: '12px', border: 'none', cursor: busy ? 'default' : 'pointer',
+          background: checked ? '#16a34a' : '#ccc', position: 'relative', flexShrink: 0, transition: 'background 0.15s',
+          opacity: busy ? 0.6 : 1,
+        }}
+      >
+        <span style={{ position: 'absolute', top: '3px', left: checked ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', transition: 'left 0.15s', boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }} />
+      </button>
+    );
   };
 
   if (!authChecked) return null;
 
   return (
-    <div style={{ maxWidth: '820px', margin: '0 auto', padding: '24px 16px 80px' }}>
+    <div style={{ maxWidth: '860px', margin: '0 auto', padding: '24px 16px 80px' }}>
       <style dangerouslySetInnerHTML={{ __html: `
         .proj-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .proj-info { flex: 1 1 220px; min-width: 220px; }
         .proj-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-        @media (max-width: 480px) {
-          .proj-move { flex-direction: row !important; order: -1; }
-          .proj-actions { width: 100%; }
+        @media (max-width: 520px) {
+          .proj-move { order: 1; flex-direction: row !important; }
+          .proj-switch { order: 2; }
+          .proj-info { order: 3; flex: 1 1 100%; }
+          .proj-actions { order: 4; width: 100%; }
           .proj-actions a, .proj-actions button { flex: 1 1 auto; }
         }
       ` }} />
@@ -361,9 +424,9 @@ export default function ProjectsAdminPage() {
                   <div
                     key={p.id}
                     style={{
-                      background: '#fff', border: `1px solid ${p.visible ? '#e0e0e0' : '#f0f0f0'}`,
+                      background: '#fff', border: `1px solid ${status.label === '게시 중' ? '#e0e0e0' : '#f0f0f0'}`,
                       borderRadius: '8px', padding: '14px 16px',
-                      opacity: p.visible ? 1 : 0.55,
+                      opacity: status.label === '현장 삭제됨' ? 0.6 : 1,
                     }}
                   >
                     {editId === p.id ? (
@@ -405,18 +468,21 @@ export default function ProjectsAdminPage() {
                           <button onClick={() => handleMove(index, -1)} disabled={index === 0} style={{ background: 'none', border: 'none', cursor: index === 0 ? 'default' : 'pointer', color: index === 0 ? '#ddd' : '#666', fontSize: '14px', padding: '0', lineHeight: 1 }} aria-label="위로">▲</button>
                           <button onClick={() => handleMove(index, 1)} disabled={index === projects.length - 1} style={{ background: 'none', border: 'none', cursor: index === projects.length - 1 ? 'default' : 'pointer', color: index === projects.length - 1 ? '#ddd' : '#666', fontSize: '14px', padding: '0', lineHeight: 1 }} aria-label="아래로">▼</button>
                         </div>
+                        <div className="proj-switch">{renderSwitch(p)}</div>
                         <div className="proj-info">
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                             <span style={{ fontSize: '15px', fontWeight: 700, color: '#1a1a1a' }}>{p.title}</span>
                             <span style={{ fontSize: '11px', background: kindColor.bg, color: kindColor.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{kind}</span>
                             <span style={{ fontSize: '11px', background: status.bg, color: status.fg, borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{status.label}</span>
                             {p.badge && <span style={{ fontSize: '11px', background: '#fff8f2', color: '#c47c30', borderRadius: '10px', padding: '1px 8px', fontWeight: 600 }}>{p.badge}</span>}
-                            {!p.visible && <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#999', borderRadius: '10px', padding: '1px 8px' }}>비노출</span>}
                           </div>
                           {p.subtitle && <div style={{ fontSize: '13px', color: '#666', marginTop: '3px' }}>{p.subtitle}</div>}
                           <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {p.href}{p.source_key ? ` · source_key: ${p.source_key}` : ''}
                           </div>
+                          {kind === '프리센트 상가' && (
+                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>페이지는 항상 열려 있음, 홈 카드만 켜고 끕니다</div>
+                          )}
                         </div>
                         <div className="proj-actions">
                           {editHref && (
@@ -424,16 +490,12 @@ export default function ProjectsAdminPage() {
                           )}
                           <a href={p.href} target="_blank" rel="noreferrer" style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#666', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 보기</a>
                           <button onClick={() => startEdit(p)} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#444', cursor: 'pointer' }}>카드 수정</button>
-                          <button
-                            onClick={() => toggleVisible(p.id, p.visible)}
-                            style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: p.visible ? '#fee2e2' : '#dcfce7', color: p.visible ? '#991b1b' : '#166534' }}
-                          >
-                            {p.visible ? '비노출' : '노출'}
-                          </button>
-                          <button
-                            onClick={() => handleDelete(p)}
-                            style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: '#fee2e2', color: '#991b1b' }}
-                          >삭제</button>
+                          {canDelete(p) && (
+                            <button
+                              onClick={() => handleDelete(p)}
+                              style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: '#fee2e2', color: '#991b1b' }}
+                            >삭제</button>
+                          )}
                         </div>
                       </div>
                     )}
