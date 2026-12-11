@@ -3,6 +3,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import AutoField from './AutoField';
+import {
+  DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
+} from '@dnd-kit/core';
+import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 type PriceRow = {
   id: string;
@@ -14,7 +19,53 @@ type PriceRow = {
   exact_amount: number | null;
 };
 
-export default function PricesManager({ siteId, onError }: { siteId: string; onError: (msg: string | null) => void }) {
+function isPriceRowFilled(r: PriceRow): boolean {
+  const hasText = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  return hasText(r.type_name) || hasText(r.floor_label) || hasText(r.range_text) || r.exact_amount != null;
+}
+
+function SortablePriceRow({
+  row, onUpdateField, onUpdateExact, onRemove,
+}: {
+  row: PriceRow;
+  onUpdateField: (row: PriceRow, patch: Partial<Pick<PriceRow, 'type_name' | 'floor_label' | 'range_text'>>) => Promise<boolean>;
+  onUpdateExact: (row: PriceRow, raw: string) => Promise<boolean>;
+  onRemove: (row: PriceRow) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: row.id });
+  const style: React.CSSProperties = {
+    border: '1px solid #e0e0e0', borderRadius: '8px', padding: '10px', marginBottom: '8px', background: '#fff',
+    transform: CSS.Transform.toString(transform), transition,
+    opacity: isDragging ? 0.6 : 1, boxShadow: isDragging ? '0 6px 16px rgba(0,0,0,0.2)' : undefined, zIndex: isDragging ? 1 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <div className="pm-row">
+        <span {...attributes} {...listeners} aria-label="순서 변경 손잡이" style={{ cursor: isDragging ? 'grabbing' : 'grab', touchAction: 'none', fontSize: '16px', color: '#bbb', flexShrink: 0, alignSelf: 'center' }}>⠿</span>
+        <div className="pm-field">
+          <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>타입명</div>
+          <AutoField value={row.type_name ?? ''} commit={v => onUpdateField(row, { type_name: v || null })} placeholder="예: 29㎡형" />
+        </div>
+        <div className="pm-field">
+          <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>층</div>
+          <AutoField value={row.floor_label ?? ''} commit={v => onUpdateField(row, { floor_label: v || null })} placeholder="예: 3~5층" />
+        </div>
+        <div className="pm-field">
+          <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>공개 범위 문구</div>
+          <AutoField value={row.range_text ?? ''} commit={v => onUpdateField(row, { range_text: v || null })} placeholder="예: 약 3억 중반" />
+        </div>
+        <div className="pm-field">
+          <div style={{ fontSize: '11px', color: '#c0392b', marginBottom: '3px' }}>정확한 금액(만원) — 비공개</div>
+          <AutoField type="number" value={row.exact_amount != null ? String(row.exact_amount) : ''} commit={v => onUpdateExact(row, v)} placeholder="관리자만 조회" />
+        </div>
+        <button onClick={() => onRemove(row)} style={{ ...moveBtnSt, color: '#c0392b', alignSelf: 'center' }}>삭제</button>
+      </div>
+    </div>
+  );
+}
+
+export default function PricesManager({ siteId, onError, onFilledChange }: { siteId: string; onError: (msg: string | null) => void; onFilledChange?: (filled: boolean) => void }) {
   const [rows, setRows] = useState<PriceRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,6 +83,7 @@ export default function PricesManager({ siteId, onError }: { siteId: string; onE
   };
 
   useEffect(() => { load(); }, [siteId]);
+  useEffect(() => { onFilledChange?.(rows.some(isPriceRowFilled)); }, [rows]);
 
   const add = async () => {
     const nextSort = rows.length > 0 ? Math.max(...rows.map(r => r.sort)) + 1 : 0;
@@ -47,17 +99,32 @@ export default function PricesManager({ siteId, onError }: { siteId: string; onE
     await load();
   };
 
-  const move = async (idx: number, dir: -1 | 1) => {
-    const target = idx + dir;
-    if (target < 0 || target >= rows.length) return;
-    const a = rows[idx], b = rows[target];
-    const next = [...rows];
-    [next[idx], next[target]] = [next[target], next[idx]];
-    setRows(next);
-    await Promise.all([
-      supabase.from('site_prices').update({ sort: b.sort }).eq('id', a.id),
-      supabase.from('site_prices').update({ sort: a.sort }).eq('id', b.id),
-    ]);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 0, tolerance: 5 } })
+  );
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = rows.findIndex(r => r.id === active.id);
+    const newIndex = rows.findIndex(r => r.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+    const previous = rows;
+    const reordered = arrayMove(rows, oldIndex, newIndex);
+    setRows(reordered);
+    onError(null);
+    try {
+      const results = await Promise.all(
+        reordered.map((r, i) => (r.sort === i ? Promise.resolve({ error: null }) : supabase.from('site_prices').update({ sort: i }).eq('id', r.id)))
+      );
+      const failed = results.find((r: any) => r.error);
+      if (failed?.error) throw failed.error;
+      setRows(reordered.map((r, i) => ({ ...r, sort: i })));
+    } catch (err: any) {
+      setRows(previous);
+      onError(`순서 변경 저장 실패: ${err?.message ?? err}`);
+    }
   };
 
   const updateField = async (row: PriceRow, patch: Partial<Pick<PriceRow, 'type_name' | 'floor_label' | 'range_text'>>): Promise<boolean> => {
@@ -81,33 +148,15 @@ export default function PricesManager({ siteId, onError }: { siteId: string; onE
 
   return (
     <div>
-      {rows.map((row, idx) => (
-        <div key={row.id} style={{ border: '1px solid #e0e0e0', borderRadius: '8px', padding: '12px', marginBottom: '10px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '8px' }}>
-            <div>
-              <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>타입명</div>
-              <AutoField value={row.type_name ?? ''} commit={v => updateField(row, { type_name: v || null })} placeholder="예: 29㎡형" />
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>층</div>
-              <AutoField value={row.floor_label ?? ''} commit={v => updateField(row, { floor_label: v || null })} placeholder="예: 3~5층" />
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#999', marginBottom: '3px' }}>공개 범위 문구</div>
-              <AutoField value={row.range_text ?? ''} commit={v => updateField(row, { range_text: v || null })} placeholder="예: 약 3억 중반" />
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: '11px', color: '#c0392b', marginBottom: '3px' }}>정확한 금액(만원) — 방문자에게 공개되지 않습니다</div>
-              <AutoField type="number" value={row.exact_amount != null ? String(row.exact_amount) : ''} commit={v => updateExact(row, v)} placeholder="관리자만 조회 가능" />
-            </div>
-            <button onClick={() => move(idx, -1)} disabled={idx === 0} style={moveBtnSt}>▲</button>
-            <button onClick={() => move(idx, 1)} disabled={idx === rows.length - 1} style={moveBtnSt}>▼</button>
-            <button onClick={() => remove(row)} style={{ ...moveBtnSt, color: '#c0392b' }}>삭제</button>
-          </div>
-        </div>
-      ))}
+      {rows.length > 0 && (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={rows.map(r => r.id)} strategy={verticalListSortingStrategy}>
+            {rows.map(row => (
+              <SortablePriceRow key={row.id} row={row} onUpdateField={updateField} onUpdateExact={updateExact} onRemove={remove} />
+            ))}
+          </SortableContext>
+        </DndContext>
+      )}
       <button onClick={add} style={{ width: '100%', padding: '10px', fontSize: '13px', fontWeight: 700, color: '#c47c30', background: '#fff', border: '1px dashed #c47c30', borderRadius: '6px', cursor: 'pointer' }}>
         + 분양가 행 추가
       </button>

@@ -66,7 +66,7 @@ function SortablePhotoCard({
   );
 }
 
-export default function PhotosManager({ siteId, onError }: { siteId: string; onError: (msg: string | null) => void }) {
+export default function PhotosManager({ siteId, onError, onFilledChange }: { siteId: string; onError: (msg: string | null) => void; onFilledChange?: (filled: boolean) => void }) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -80,6 +80,7 @@ export default function PhotosManager({ siteId, onError }: { siteId: string; onE
   };
 
   useEffect(() => { load(); }, [siteId]);
+  useEffect(() => { onFilledChange?.(photos.length > 0); }, [photos]);
 
   const handleUpload = async (files: File[]) => {
     if (files.length === 0) return;

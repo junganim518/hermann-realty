@@ -6,13 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 // 포커스 시점 값(baseline)과 다를 때만 blur/Enter에서 commit 호출, Esc는 원래 값으로 되돌리고
 // 커밋 안 함. commit이 true를 반환하면 1.5초간 ✓ 표시.
 export default function AutoField({
-  value, commit, placeholder, autoGrow, type = 'text',
+  value, commit, placeholder, autoGrow, type = 'text', onLiveChange,
 }: {
   value: string;
   commit: (v: string) => Promise<boolean> | boolean;
   placeholder?: string;
   autoGrow?: boolean;
   type?: 'text' | 'number' | 'tel';
+  onLiveChange?: (v: string) => void; // 탭 점(●) 표시용 — 저장 전 현재 화면 값을 부모에 실시간 보고
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [baseline, setBaseline] = useState('');
@@ -20,6 +21,7 @@ export default function AutoField({
   const cancellingRef = useRef(false);
 
   const shown = draft ?? value;
+  useEffect(() => { onLiveChange?.(shown); }, [shown]);
 
   const handleFocus = () => {
     if (draft !== null) return;
