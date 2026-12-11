@@ -6,8 +6,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { PUBLIC_PROPERTY_COLUMNS } from '@/lib/publicPropertyFields';
 import PropertyCard from '@/components/PropertyCard';
-import { LargeStoreMobileBanner } from '@/components/LargeStoreBanner';
-import { PrecentMobileBanner } from '@/components/PrecentBanner';
 
 export default function Home() {
   const [headerHeight, setHeaderHeight] = useState(200);
@@ -474,8 +472,6 @@ export default function Home() {
         .special-progress-wrap { display: none; }
         .sidebar-left  { display: block; }
         .sidebar-right { display: block; }
-        .mobile-large-store-banner { display: none; }
-        .mobile-precent-banner { display: none; }
 
         /* ── PC 1200px 이상: 좌우 사이드바 동일 폭 ── */
         @media (min-width: 1200px) {
@@ -495,8 +491,6 @@ export default function Home() {
         /* ── 태블릿 (768px ~ 1199px) ── */
         @media (min-width: 768px) and (max-width: 1199px) {
           .sidebar-left { display: none !important; }
-          .mobile-large-store-banner { display: block !important; }
-          .mobile-precent-banner { display: block !important; }
           .grid-type  { grid-template-columns: repeat(3, 1fr) !important; }
           .grid-theme .theme-card {
             flex: 0 0 calc((100% - 24px) / 3) !important;
@@ -536,8 +530,6 @@ export default function Home() {
         @media (max-width: 767px) {
           .sidebar-left  { display: none !important; }
           .sidebar-right { display: none !important; }
-          .mobile-large-store-banner { display: block !important; }
-          .mobile-precent-banner { display: block !important; }
 
           /* 매물종류: 3열 그리드 (컴팩트) */
           .grid-type  { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
@@ -820,10 +812,6 @@ export default function Home() {
 
         {/* 중앙 콘텐츠 flex-1 */}
         <div className="center-content flex-1 min-w-0 px-4">
-
-          {/* 모바일/태블릿: 배너 (데스크톱은 사이드바 배너로 대체) */}
-          <LargeStoreMobileBanner className="mobile-large-store-banner" />
-          <PrecentMobileBanner className="mobile-precent-banner" />
 
           {/* 특별 프로젝트 섹션 — 카드가 하나도 없으면(테이블 없음/전부 미노출) 섹션 자체를 숨김 */}
           {specialProjects.length > 0 && (
