@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { triggerPrecentRevalidate } from '@/lib/triggerPrecentRevalidate';
 import { toggleSitePublished, ensureSpecialProjectRowsForAllSites, type SitePublishable } from '@/lib/siteProjectSync';
+import { getOfficetelPublishConfirmMessage, toggleOfficetelPublished, type OfficetelPublishable } from '@/lib/officetelPublishSync';
 
 type Project = {
   id: string;
@@ -77,8 +78,13 @@ export default function ProjectsAdminPage() {
   // 현장 템플릿(site:<slug>) 게시 상태 — slug -> site_pages 정보. 로딩 전엔 빈 객체, 로딩 후엔 없는 slug가 "현장 삭제됨".
   const [siteMap, setSiteMap] = useState<Record<string, SiteInfo>>({});
   const [sitesLoaded, setSitesLoaded] = useState(false);
-  // 프리센트 오피스텔 게시 상태(읽기 전용)
-  const [officetelPublished, setOfficetelPublished] = useState<boolean | null>(null);
+  // 프리센트 오피스텔 게시 상태 — 확인창 문구에 필요한 필드까지 함께 들고 있는다(/admin/precent-officetel과 공용 로직).
+  const [officetelInfo, setOfficetelInfo] = useState<OfficetelPublishable | null>(null);
+  // 현장 삭제 확인 모달
+  const [deleteTarget, setDeleteTarget] = useState<{ p: Project; site: SiteInfo } | null>(null);
+  const [deleteNameInput, setDeleteNameInput] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -123,10 +129,11 @@ export default function ProjectsAdminPage() {
     setSitesLoaded(true);
 
     if (rows.some(r => r.source_key === 'precent_officetel')) {
-      const { data } = await supabase.from('precent_officetel_page').select('published').eq('id', 1).maybeSingle();
-      setOfficetelPublished(data?.published ?? false);
+      const { data } = await supabase
+        .from('precent_officetel_page').select('published, guarantee_title, guarantee_detail').eq('id', 1).maybeSingle();
+      setOfficetelInfo(data ? { published: data.published, guarantee_title: data.guarantee_title, guarantee_detail: data.guarantee_detail } : { published: false, guarantee_title: null, guarantee_detail: null });
     } else {
-      setOfficetelPublished(null);
+      setOfficetelInfo(null);
     }
   };
 
@@ -246,11 +253,27 @@ export default function ProjectsAdminPage() {
     setProjects(prev => prev.map(x => x.id === p.id ? { ...x, visible: next } : x));
   };
 
+  // 프리센트 오피스텔의 게시/비게시 — /admin/precent-officetel과 같은 서버 로직·확인창 문구(lib/officetelPublishSync) 재사용.
+  const handleToggleOfficetel = async (p: Project) => {
+    if (!officetelInfo) return;
+    const next = !officetelInfo.published;
+    const msg = getOfficetelPublishConfirmMessage(officetelInfo, next);
+    if (!window.confirm(msg)) return;
+    setTogglingId(p.id);
+    setOfficetelInfo(prev => prev ? { ...prev, published: next } : prev);
+    const result = await toggleOfficetelPublished(next);
+    setTogglingId(null);
+    if (!result.ok) {
+      alert(`게시 상태 변경 실패: ${result.error}`);
+      setOfficetelInfo(prev => prev ? { ...prev, published: !next } : prev);
+    }
+  };
+
   const getStatus = (p: Project): { label: string; bg: string; fg: string } => {
     const kind = getKind(p.source_key);
     if (kind === '프리센트 오피스텔') {
-      if (officetelPublished === null) return STATUS.loading;
-      return officetelPublished ? STATUS.live : STATUS.hidden;
+      if (!officetelInfo) return STATUS.loading;
+      return officetelInfo.published ? STATUS.live : STATUS.hidden;
     }
     if (kind === '현장 템플릿') {
       if (!sitesLoaded) return STATUS.loading;
@@ -272,32 +295,91 @@ export default function ProjectsAdminPage() {
     return null;
   };
 
-  const canDelete = (p: Project) => getKind(p.source_key) === '링크 카드';
+  // "페이지 게시"(현장 템플릿/오피스텔) vs "홈 카드 노출"(프리센트 상가/링크 카드) — 용어는 게시/비게시로 통일.
+  const getSwitchLabel = (kind: Kind): string => (kind === '현장 템플릿' || kind === '프리센트 오피스텔') ? '페이지 게시' : '홈 카드 노출';
+  const getSwitchStateText = (kind: Kind, checked: boolean): string => {
+    if (kind === '현장 템플릿' || kind === '프리센트 오피스텔') return checked ? '게시 중' : '비게시';
+    return checked ? '노출 중' : '숨김';
+  };
 
   const renderSwitch = (p: Project) => {
     const kind = getKind(p.source_key);
-    if (kind === '프리센트 오피스텔') return null; // 재사용이 안전하지 않아 읽기 전용(상태 배지 + 페이지 편집)으로 둠
     const checked = kind === '현장 템플릿'
       ? (siteMap[p.source_key!.slice(SITE_PREFIX.length)]?.is_published ?? false)
-      : p.visible;
+      : kind === '프리센트 오피스텔'
+        ? (officetelInfo?.published ?? false)
+        : p.visible;
     const busy = togglingId === p.id;
+    const onToggle = () => {
+      if (kind === '현장 템플릿') return handleToggleSite(p, p.source_key!.slice(SITE_PREFIX.length));
+      if (kind === '프리센트 오피스텔') return handleToggleOfficetel(p);
+      return handleToggleVisible(p);
+    };
     return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={busy}
-        onClick={() => kind === '현장 템플릿' ? handleToggleSite(p, p.source_key!.slice(SITE_PREFIX.length)) : handleToggleVisible(p)}
-        aria-label="게시/비게시"
-        style={{
-          width: '44px', height: '24px', borderRadius: '12px', border: 'none', cursor: busy ? 'default' : 'pointer',
-          background: checked ? '#16a34a' : '#ccc', position: 'relative', flexShrink: 0, transition: 'background 0.15s',
-          opacity: busy ? 0.6 : 1,
-        }}
-      >
-        <span style={{ position: 'absolute', top: '3px', left: checked ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', transition: 'left 0.15s', boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }} />
-      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+        <span style={{ fontSize: '11px', color: '#888', fontWeight: 600, whiteSpace: 'nowrap' }}>{getSwitchLabel(kind)}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          disabled={busy}
+          onClick={onToggle}
+          aria-label={getSwitchLabel(kind)}
+          style={{
+            width: '44px', height: '24px', borderRadius: '12px', border: 'none', cursor: busy ? 'default' : 'pointer',
+            background: checked ? '#16a34a' : '#ccc', position: 'relative', flexShrink: 0, transition: 'background 0.15s',
+            opacity: busy ? 0.6 : 1,
+          }}
+        >
+          <span style={{ position: 'absolute', top: '3px', left: checked ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', transition: 'left 0.15s', boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }} />
+        </button>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: checked ? '#16a34a' : '#999', whiteSpace: 'nowrap' }}>{getSwitchStateText(kind, checked)}</span>
+      </div>
     );
+  };
+
+  const canDeleteCard = (p: Project) => getKind(p.source_key) === '링크 카드';
+
+  const openDeleteSiteModal = (p: Project) => {
+    const site = siteMap[p.source_key!.slice(SITE_PREFIX.length)];
+    if (!site) return;
+    setDeleteError(null);
+    setDeleteNameInput('');
+    setDeleteTarget({ p, site });
+  };
+
+  const closeDeleteSiteModal = () => {
+    if (deleting) return;
+    setDeleteTarget(null);
+    setDeleteNameInput('');
+    setDeleteError(null);
+  };
+
+  const handleConfirmDeleteSite = async () => {
+    if (!deleteTarget) return;
+    const { p, site } = deleteTarget;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch('/api/site-delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ siteId: site.id, confirmName: deleteNameInput }),
+      });
+      const json = await res.json();
+      if (!res.ok) { setDeleteError(json.error || '삭제 실패'); setDeleting(false); return; }
+      setDeleting(false);
+      setDeleteTarget(null);
+      setDeleteNameInput('');
+      await fetchProjects();
+    } catch (err: any) {
+      setDeleting(false);
+      setDeleteError(err?.message ?? '삭제 중 오류가 발생했습니다.');
+    }
   };
 
   if (!authChecked) return null;
@@ -310,7 +392,7 @@ export default function ProjectsAdminPage() {
         .proj-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
         @media (max-width: 520px) {
           .proj-move { order: 1; flex-direction: row !important; }
-          .proj-switch { order: 2; }
+          .proj-switch { order: 2; width: 100%; }
           .proj-info { order: 3; flex: 1 1 100%; }
           .proj-actions { order: 4; width: 100%; }
           .proj-actions a, .proj-actions button { flex: 1 1 auto; }
@@ -481,7 +563,10 @@ export default function ProjectsAdminPage() {
                             {p.href}{p.source_key ? ` · source_key: ${p.source_key}` : ''}
                           </div>
                           {kind === '프리센트 상가' && (
-                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>페이지는 항상 열려 있음, 홈 카드만 켜고 끕니다</div>
+                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>페이지 자체는 항상 열려 있고, 홈 카드만 켜고 끕니다</div>
+                          )}
+                          {kind === '링크 카드' && (
+                            <div style={{ fontSize: '11px', color: '#aaa', marginTop: '2px' }}>연결된 페이지는 그대로, 홈 카드만 켜고 끕니다</div>
                           )}
                         </div>
                         <div className="proj-actions">
@@ -490,12 +575,25 @@ export default function ProjectsAdminPage() {
                           )}
                           <a href={p.href} target="_blank" rel="noreferrer" style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#666', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>페이지 보기</a>
                           <button onClick={() => startEdit(p)} style={{ padding: '5px 12px', background: '#fff', border: '1px solid #ddd', borderRadius: '4px', fontSize: '12px', color: '#444', cursor: 'pointer' }}>카드 수정</button>
-                          {canDelete(p) && (
+                          {canDeleteCard(p) && (
                             <button
                               onClick={() => handleDelete(p)}
                               style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', background: '#fee2e2', color: '#991b1b' }}
                             >삭제</button>
                           )}
+                          {kind === '현장 템플릿' && (() => {
+                            const site = siteMap[p.source_key!.slice(SITE_PREFIX.length)];
+                            if (!site) return null;
+                            const blocked = site.is_published;
+                            return (
+                              <button
+                                onClick={() => blocked ? alert('게시 중인 현장은 삭제할 수 없습니다. 먼저 비게시로 바꿔주세요.') : openDeleteSiteModal(p)}
+                                disabled={blocked}
+                                title={blocked ? '먼저 비게시로 바꿔주세요' : undefined}
+                                style={{ padding: '5px 12px', border: 'none', borderRadius: '4px', fontSize: '12px', fontWeight: 600, cursor: blocked ? 'not-allowed' : 'pointer', background: blocked ? '#f3f4f6' : '#fee2e2', color: blocked ? '#bbb' : '#991b1b' }}
+                              >현장 삭제</button>
+                            );
+                          })()}
                         </div>
                       </div>
                     )}
@@ -505,6 +603,46 @@ export default function ProjectsAdminPage() {
             </div>
           )}
         </>
+      )}
+
+      {deleteTarget && (
+        <div
+          onClick={closeDeleteSiteModal}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}
+        >
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: '12px', padding: '24px', maxWidth: '400px', width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+            <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px', color: '#991b1b' }}>⚠ 현장 삭제</h3>
+            <p style={{ fontSize: '13px', color: '#444', lineHeight: 1.6, marginBottom: '14px' }}>
+              "{deleteTarget.site.name || deleteTarget.site.slug}" 현장과 연결된 모든 데이터(타입, 분양가, 사진 등)가 삭제되며 되돌릴 수 없습니다.
+              삭제하려면 아래에 현장 이름을 정확히 입력하세요.
+            </p>
+            <p style={{ fontSize: '12px', color: '#888', marginBottom: '6px' }}>현장 이름: <strong>{deleteTarget.site.name || deleteTarget.site.slug}</strong></p>
+            <input
+              value={deleteNameInput}
+              onChange={e => setDeleteNameInput(e.target.value)}
+              placeholder="현장 이름 입력"
+              style={{ width: '100%', height: '38px', border: '1px solid #ddd', borderRadius: '6px', padding: '0 12px', fontSize: '14px', marginBottom: '12px', outline: 'none', boxSizing: 'border-box' }}
+            />
+            {deleteError && (
+              <p style={{ fontSize: '12px', color: '#b91c1c', marginBottom: '12px' }}>{deleteError}</p>
+            )}
+            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+              <button onClick={closeDeleteSiteModal} disabled={deleting} style={{ padding: '8px 18px', border: '1px solid #ddd', borderRadius: '6px', background: '#fff', color: '#666', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>취소</button>
+              <button
+                onClick={handleConfirmDeleteSite}
+                disabled={deleting || deleteNameInput.trim() !== (deleteTarget.site.name || deleteTarget.site.slug || '').trim()}
+                style={{
+                  padding: '8px 18px', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 700,
+                  background: deleteNameInput.trim() === (deleteTarget.site.name || deleteTarget.site.slug || '').trim() ? '#991b1b' : '#f3f4f6',
+                  color: deleteNameInput.trim() === (deleteTarget.site.name || deleteTarget.site.slug || '').trim() ? '#fff' : '#bbb',
+                  cursor: deleting ? 'default' : 'pointer',
+                }}
+              >
+                {deleting ? '삭제 중...' : '완전히 삭제'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { triggerPrecentRevalidate } from '@/lib/triggerPrecentRevalidate';
+import { getOfficetelPublishConfirmMessage, toggleOfficetelPublished } from '@/lib/officetelPublishSync';
 import OfficetelPhotos from './OfficetelPhotos';
 import { isMissingColumnError } from '@/lib/precentOfficetelTags';
 
@@ -220,25 +221,14 @@ export default function PrecentOfficetelAdminPage() {
   const handleTogglePublished = async () => {
     if (!page) return;
     const next = !page.published;
-    let msg = next
-      ? '게시하면 방문자와 검색엔진에 공개됩니다. 2년 임대료 보장 조건이 계약서 기준으로 확인되었나요?'
-      : '비공개로 전환하면 방문자 페이지에 더 이상 공개되지 않습니다. 계속할까요?';
-    if (next && page.guarantee_title && !page.guarantee_detail) {
-      msg += '\n\n⚠ 수익보장 상세 조건이 비어 있습니다.';
-    }
+    const msg = getOfficetelPublishConfirmMessage(page, next);
     if (!window.confirm(msg)) return;
 
     setSavingPublish(true);
-    const { error } = await supabase
-      .from('precent_officetel_page')
-      .update({ published: next, updated_at: new Date().toISOString() })
-      .eq('id', 1);
+    const result = await toggleOfficetelPublished(next);
     setSavingPublish(false);
-    if (error) { setErrorMsg(`게시 상태 저장 실패: ${error.message}`); return; }
+    if (!result.ok) { setErrorMsg(`게시 상태 저장 실패: ${result.error}`); return; }
     setPage(prev => prev ? { ...prev, published: next } : prev);
-    // 상가 페이지의 "오피스텔 특별분양 보기" 링크 노출 여부도 게시 전환에 맞춰 즉시 갱신되어야 함
-    triggerPrecentRevalidate('/properties/boramae-precent-officetel');
-    triggerPrecentRevalidate('/properties/boramae-precent');
   };
 
   if (!authChecked) return null;
