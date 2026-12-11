@@ -6,8 +6,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { PUBLIC_PROPERTY_COLUMNS } from '@/lib/publicPropertyFields';
 import PropertyCard from '@/components/PropertyCard';
-import { LargeStoreSidebarBanner, LargeStoreMobileBanner } from '@/components/LargeStoreBanner';
-import { PrecentSidebarBanner, PrecentMobileBanner } from '@/components/PrecentBanner';
+import { LargeStoreMobileBanner } from '@/components/LargeStoreBanner';
+import { PrecentMobileBanner } from '@/components/PrecentBanner';
 
 export default function Home() {
   const [headerHeight, setHeaderHeight] = useState(200);
@@ -474,8 +474,6 @@ export default function Home() {
         .special-progress-wrap { display: none; }
         .sidebar-left  { display: block; }
         .sidebar-right { display: block; }
-        .sidebar-large-store { display: block; }
-        .sidebar-precent { display: block; }
         .mobile-large-store-banner { display: none; }
         .mobile-precent-banner { display: none; }
 
@@ -497,8 +495,6 @@ export default function Home() {
         /* ── 태블릿 (768px ~ 1199px) ── */
         @media (min-width: 768px) and (max-width: 1199px) {
           .sidebar-left { display: none !important; }
-          .sidebar-large-store { display: none !important; }
-          .sidebar-precent { display: none !important; }
           .mobile-large-store-banner { display: block !important; }
           .mobile-precent-banner { display: block !important; }
           .grid-type  { grid-template-columns: repeat(3, 1fr) !important; }
@@ -1094,7 +1090,7 @@ export default function Home() {
         {/* 우측 패널 260px - xl 이상에서만 표시 */}
         <aside
           className="sidebar-right shrink-0 border border-gray-200 bg-white"
-          style={{ minWidth: '240px', maxWidth: '240px', position: 'sticky', top: headerHeight, height: `calc(100vh - ${headerHeight}px)`, overflowY: 'auto', alignSelf: 'flex-start' }}
+          style={{ minWidth: '240px', maxWidth: '240px', position: 'sticky', top: headerHeight, height: 'auto', alignSelf: 'flex-start' }}
         >
 
           {/* 대표전화 헤더 */}
@@ -1130,9 +1126,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 배너 (데스크톱 사이드바 전용) */}
-          <LargeStoreSidebarBanner className="sidebar-large-store" />
-          <PrecentSidebarBanner className="sidebar-precent" />
         </aside>
 
       </div>
