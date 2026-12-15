@@ -94,7 +94,7 @@ lib/
 - 적용 위치: `app/item/view/[id]/layout.tsx` — `isIndexable()` 함수로 판별
 
 **사이트맵 / IndexNow 자동 알림**
-- `app/sitemap.ts`: 메인·프리센트 등 고정 항목 + `public_properties` 뷰에서 `status = '거래중'`인 매물만 `range()`로 전량 페이지네이션 조회(1000행 제한 대응). 조회 실패해도 try/catch로 고정 항목만 정상 응답. `revalidate = 3600`.
+- `app/sitemap.ts`: 메인·프리센트 등 고정 항목 + `public_properties` 뷰에서 `status = '거래중'`인 매물만 `range()`로 전량 페이지네이션 조회(1000행 제한 대응) + `site_pages_public` 뷰에서 게시된 현장(`/projects/<slug>`)도 함께 포함. 각각 조회 실패해도 try/catch로 나머지 항목은 정상 응답. `revalidate = 3600`.
 - `lib/indexnow.ts`(서버 전용): 네이버(`searchadvisor.naver.com/indexnow`, 자체 공식 문서 미확인·형식은 표준과 동일하게 미검증 상태로 사용) + 공용(`api.indexnow.org/indexnow`, 공식 문서로 검증됨) 두 엔드포인트에 `{host, key, keyLocation, urlList}` POST. 키 파일은 `public/8yp0adFTophcGAde21Q61cYp689didhL.txt`(키 문자열 그대로). `VERCEL_ENV === 'production'`에서만 실제 전송, 그 외엔 로그만.
 - `app/api/indexnow/route.ts`: 매물 id 배열(property_number 숫자 또는 properties.id UUID, 최대 50개) 받아 DB 조회 없이 URL만 만들어 알림. 인증 없으면 401(`lib/apiAuth.ts` 재사용).
 - `lib/triggerIndexNow.ts`(클라이언트): 매물 등록/수정/상태변경(공개·거래완료 전환 포함)/삭제 후 호출 — `app/admin/properties/new`, `[id]/edit`, `app/admin/page.tsx`(`changeStatus`/`deleteProperty`), `PropertyDetailClient.tsx`(상세 화면 관리자 삭제), `app/admin/properties/bulk-upload`(일괄 등록 종료 후 50건씩). await하지 않고 실패해도 저장 결과엔 영향 없음.
@@ -105,8 +105,10 @@ lib/
 - 공개 조회는 `site_pages_public`/`site_types_public`/`site_photos_public`/`site_prices_public` 뷰(`is_published = true`인 현장만, anon 허용)로만 — 원본 테이블은 anon 접근 불가. `site_price_exact`는 어느 공개 뷰에도 join하지 않음(화면에서 숨기는 게 아니라 데이터 자체를 분리).
 - 공개 페이지(`app/projects/[slug]/page.tsx`)는 매물 상세·오피스텔 특별분양과 같은 이유로 `dynamic = 'force-dynamic'` — 비공개/미존재는 `notFound()`(404). 값에 `[... 입력]` 형태(대괄호로 시작·끝)가 들어오면 `lib/sitePageUtils.ts`가 빈 값으로 취급해 공개 화면에서 숨김.
 - 관리자 편집 화면(`app/admin/sites/[id]/page.tsx`)은 탭(기본/정보/타입·분양가/사진) + 한 줄 항목 + 드래그 순서 변경 구성. 탭 전환은 언마운트 없이 `display:none`으로만 숨겨 미저장 입력을 보존하고, 선택한 탭은 URL 해시(`#info` 등)에 반영. 탭/섹션 제목 옆에는 내용 유무를 나타내는 점(●주황=채워짐/○회색=비어있음)이 표시됨(`lib/sitePageUtils.ts`의 `isPlaceholder` 기준). 배열형 필드는 `ArrayFieldEditor.tsx`(행 추가/삭제, dnd-kit 드래그로 순서 변경, blur 시 전체 배열 저장) 공용 컴포넌트로 편집. 사진(`PhotosManager.tsx`)·타입별 평면도(`TypesManager.tsx`)·분양가(`PricesManager.tsx`) 전부 같은 dnd-kit 드래그 패턴(핸들 ⠿, `touchAction:'none'`). 타입(`TypesManager.tsx`)은 타입마다 평면도 이미지 2장 업로드. 분양가(`PricesManager.tsx`)는 행마다 공개 범위 문구 + 관리자 전용 정확한 금액(`site_price_exact`, 방문자에겐 절대 노출 안 됨) 두 칸.
-- 통합 프로젝트 목록(`/admin/projects`)도 같은 dnd-kit 패턴으로 순서 변경(현장 템플릿·프리센트·링크 카드 전부). `app/admin/sites/page.tsx`(현장 목록)는 순서 변경 기능 없음.
-- 신길 JS타워(slug=`singil-js-tower`, 옛 slug `sinsil-js-tower`는 `next.config.js`의 `redirects()`로 영구 리다이렉트)는 게시 중.
+- 현장 삭제 API(`app/api/site-delete/route.ts`): **게시 중인 현장은 삭제 불가**(먼저 비게시 전환 필요) + 삭제 확인 모달에 현장 이름을 정확히 재입력해야 삭제 버튼이 활성화됨. `site_types`/`site_photos`/`site_prices`/`site_price_exact`는 `site_pages` 삭제 시 on delete cascade로 함께 제거(`site_pages_setup.sql` 참고), 연결된 R2 이미지(히어로·위치도·타입 평면도·사진)와 `special_projects`의 `site:<slug>` 카드도 같은 요청에서 함께 정리.
+- **홈 "특별 프로젝트" 연동**: `special_projects` 테이블(손으로 등록한 카드 + 자동 동기화된 행이 공존) / `special_projects_public` 뷰(`visible=true`만, anon 허용, 홈에서 조회). `source_key` 규칙 — `precent`(프리센트 상가) · `precent_officetel`(프리센트 오피스텔) · `site:<slug>`(현장 템플릿) · 그 외 `null`은 손으로 등록한 일반 링크 카드. `lib/siteProjectSync.ts`의 `toggleSitePublished()`가 현장 게시 전환 시 IndexNow 알림 + `special_projects` 행의 `visible`을 자동 동기화(없으면 생성, `ensureSpecialProjectRowsForAllSites()`로 누락분 보강)하고, `lib/officetelPublishSync.ts`가 프리센트 오피스텔 게시 전환과 확인창 문구를 공용으로 관리 — 둘 다 각자의 편집 화면(`/admin/sites/[id]`, `/admin/precent-officetel`)과 `/admin/projects`의 통합 토글이 함께 재사용(중복 구현 금지).
+- **통합 프로젝트 목록**(`/admin/projects`): 원래 현장 템플릿·프리센트 상가·프리센트 오피스텔·수동 링크 카드가 각자 다른 관리 화면/섹션에 흩어져 있던 것을 한 목록으로 통합. 행마다 게시 스위치(라벨은 종류 불문 "게시"/"게시 중"/"비게시"로 통일)와 ⠿ dnd-kit 드래그 순서 변경(`sort_order` 저장)이 있음. 프리센트 상가·링크 카드 행에는 "비게시해도 페이지 주소는 열려 있고, 홈 카드만 사라집니다"라는 작은 회색 안내가 표시됨. `app/admin/sites/page.tsx`(현장 목록)는 순서 변경 기능 없음.
+- 신길 JS타워(slug=`singil-js-tower`)는 게시 중 — 최초 등록 시 오타로 `sinsil-js-tower`였던 것을 2026-12에 정정. `next.config.js`의 `redirects()`로 옛 주소를 308 영구 리다이렉트, DB는 Supabase SQL Editor에서 수동 SQL(`site_pages_rename_singil.sql`, git 미추적, `.gitignore`의 `site_pages_*.sql` 패턴)로 `site_pages.slug`와 `special_projects.source_key`/`href`를 함께 변경.
 
 **매물 삭제 정책 (중요)**
 - 삭제는 항상 소프트 삭제: `update({ deleted_at: new Date().toISOString() })`
@@ -280,6 +282,11 @@ lib/
   - 면적: DB는 ㎡, 입력은 평 — `matchAreaRange` 내부에서 변환 (÷ 3.3058)
 - 드롭다운 바깥 클릭 시 자동 닫힘 (useEffect + ref), Portal 불필요
 
+### 홈/전체매물 배너 정리
+
+- 홈 우측 패널·모바일 배너, 전체매물(`/properties`) 페이지의 중복 홍보 배너(프리센트·대형매장부지 등) 제거 — 각 페이지에 따로 있던 홍보를 홈의 "특별 프로젝트"(`special_projects`) 한 곳으로 통합
+- `components/LargeStoreBanner.tsx`, `components/PrecentBanner.tsx`는 이 정리 이후 어디서도 import하지 않는 미사용 컴포넌트로 남아있음 (삭제해도 git 히스토리에서 복구 가능)
+
 ### 매물 상세 이동 (공통)
 
 - 매물 상세 이동은 Next.js `<Link href>` 사용 — `<a href>`는 프리페치 없어서 느림
@@ -422,3 +429,15 @@ NEXT_PUBLIC_BUILDING_API_KEY=...
 4. **테스트는 사용자가 직접**
    - 사이트(`npm run dev` 또는 prod)에서 실제 동작 확인
    - F12 콘솔 로그 활용
+
+5. **순서 변경 기능은 항상 dnd-kit 드래그앤드롭** — ▲▼ 버튼 등 다른 방식 금지, 현장/프로젝트 포함 앞으로 만드는 기능에도 동일 원칙 적용
+
+## 코드 밖 작업 · 보류 사항
+
+- 신길 JS타워 분양 페이지 시안과 블로그 썸네일/본문 이미지는 Claude Design 캔버스(코드 저장소 밖)에서 제작
+- 신길 JS타워 페이지는 2026-12-14 게시됨
+- **보류**: "100평+ 대형 매장 찾기" 링크 카드가 `/admin/projects`에 아직 미등록 — 제목 "100평+ 대형 매장 찾기", 부제 "창고형 약국 · 식자재마트 · 아울렛", 배지 "대형 매장 전문", href `/properties/large-store`, source_key 비움
+- **보류**: 신길 JS타워 페이지 이미지 업로드·내용 점검, 사이트맵에 새 슬러그 반영 재확인(안 바뀌면 `app/sitemap.ts`의 `revalidate` 점검), 선택 사항으로 IndexNow 호출
+- **보류**: 전화/문자 버튼 클릭 추적 — 제안만 했고 결정되지 않음
+- **마케팅**: JS타워 네이버 블로그는 독자별로 여러 편 작성 예정(출퇴근 직장인 / 투자·임대 고려자 / 사업자 거점 / 자녀 독립 부모). 글마다 다른 제목·도입·첫 이미지 사용. hermann-realty.com 주소는 블로그 프로필에 넣고, 본문에는 일부 글에만 넣음
+- **광고 표시 주의**: 시행사 자료의 "선임대 완료"/"전 호실 임차 완료"는 자료 기준 문구로만 사용, "공실 부담 제로"/"수익 보장"/"수익률" 같은 단정 표현은 쓰지 않음. 선임대 범위(개별/일괄 임대), 임대차 기간, 계약 승계 조건, 현재 유효 여부를 시행사에서 서면으로 확인한 뒤 게시
