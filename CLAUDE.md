@@ -104,8 +104,9 @@ lib/
 - 분양 현장(JS타워 등)을 입력만으로 만드는 템플릿. DB: `site_pages`(현장 1건당 1행, chips/stats/core_items/overview_items/lease_items/location_items/faqs는 jsonb 배열) / `site_types`(타입별 평면도, area_rows jsonb) / `site_photos` / `site_prices`(공개 범위 문구만) / `site_price_exact`(정확한 분양가 — **공개 뷰 없음, authenticated만 조회 가능**, `site_prices.id` FK). 설정 SQL: `site_pages_setup.sql`(git 미추적, 패턴은 `.gitignore`의 `site_pages_*.sql`).
 - 공개 조회는 `site_pages_public`/`site_types_public`/`site_photos_public`/`site_prices_public` 뷰(`is_published = true`인 현장만, anon 허용)로만 — 원본 테이블은 anon 접근 불가. `site_price_exact`는 어느 공개 뷰에도 join하지 않음(화면에서 숨기는 게 아니라 데이터 자체를 분리).
 - 공개 페이지(`app/projects/[slug]/page.tsx`)는 매물 상세·오피스텔 특별분양과 같은 이유로 `dynamic = 'force-dynamic'` — 비공개/미존재는 `notFound()`(404). 값에 `[... 입력]` 형태(대괄호로 시작·끝)가 들어오면 `lib/sitePageUtils.ts`가 빈 값으로 취급해 공개 화면에서 숨김.
-- 관리자(`app/admin/sites/page.tsx` 목록 + `app/admin/sites/[id]/page.tsx` 편집, `/admin/sites/[id]/preview` 미리보기): 배열형 필드는 `ArrayFieldEditor.tsx`(행 추가/삭제/위아래 순서변경, blur 시 전체 배열 저장) 공용 컴포넌트로 편집. 사진(`PhotosManager.tsx`)은 dnd-kit 드래그 정렬(OfficetelPhotos.tsx와 같은 패턴), 타입별 평면도(`TypesManager.tsx`)는 타입마다 평면도 이미지 2장 업로드. 분양가(`PricesManager.tsx`)는 행마다 공개 범위 문구 + 관리자 전용 정확한 금액(`site_price_exact`, 방문자에겐 절대 노출 안 됨) 두 칸.
-- 첫 적용 대상 신길 JS타워(slug=`sinsil-js-tower`)는 자료 확정 전이라 `is_published=false`, 내용 없는 빈 행으로만 생성됨.
+- 관리자 편집 화면(`app/admin/sites/[id]/page.tsx`)은 탭(기본/정보/타입·분양가/사진) + 한 줄 항목 + 드래그 순서 변경 구성. 탭 전환은 언마운트 없이 `display:none`으로만 숨겨 미저장 입력을 보존하고, 선택한 탭은 URL 해시(`#info` 등)에 반영. 탭/섹션 제목 옆에는 내용 유무를 나타내는 점(●주황=채워짐/○회색=비어있음)이 표시됨(`lib/sitePageUtils.ts`의 `isPlaceholder` 기준). 배열형 필드는 `ArrayFieldEditor.tsx`(행 추가/삭제, dnd-kit 드래그로 순서 변경, blur 시 전체 배열 저장) 공용 컴포넌트로 편집. 사진(`PhotosManager.tsx`)·타입별 평면도(`TypesManager.tsx`)·분양가(`PricesManager.tsx`) 전부 같은 dnd-kit 드래그 패턴(핸들 ⠿, `touchAction:'none'`). 타입(`TypesManager.tsx`)은 타입마다 평면도 이미지 2장 업로드. 분양가(`PricesManager.tsx`)는 행마다 공개 범위 문구 + 관리자 전용 정확한 금액(`site_price_exact`, 방문자에겐 절대 노출 안 됨) 두 칸.
+- 통합 프로젝트 목록(`/admin/projects`)도 같은 dnd-kit 패턴으로 순서 변경(현장 템플릿·프리센트·링크 카드 전부). `app/admin/sites/page.tsx`(현장 목록)는 순서 변경 기능 없음.
+- 신길 JS타워(slug=`singil-js-tower`, 옛 slug `sinsil-js-tower`는 `next.config.js`의 `redirects()`로 영구 리다이렉트)는 게시 중.
 
 **매물 삭제 정책 (중요)**
 - 삭제는 항상 소프트 삭제: `update({ deleted_at: new Date().toISOString() })`
